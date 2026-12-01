@@ -149,6 +149,14 @@ def humanize(key) -> str:
     return s[:1].upper() + s[1:]
 
 
+def feature_label(name) -> str:
+    """Nama fitur untuk grafik: akhiran tahap Spark ML (`__i` Imputer, `__x` StringIndexer, `__o` OneHotEncoder,
+    lihat src/train.py) dibuang, garis bawah jadi spasi: 'tweet_words__i' -> 'tweet words'."""
+    base, _, rest = str(name).partition("__")
+    extra = rest[1:].strip("_") if rest[:1] in ("i", "o", "x") else rest
+    return base.replace("_", " ") + (f" = {extra}" if extra else "")
+
+
 def pipeline_name(key: str) -> str:
     return PIPELINE_NAME.get(key, humanize(key))
 
@@ -233,6 +241,10 @@ CSS = f"""
 .kl-facts b {{ color:{INK}; font-weight:700; font-variant-numeric:tabular-nums; }}
 .kl-quote {{ margin-top:.5rem; font-size:.875rem; line-height:1.55; color:{INK}; }}
 .kl-quote span {{ color:{MUTED}; }}
+.kl-charthead {{ background:{PANEL}; border-radius:8px; padding:.5rem .875rem; display:flex; flex-wrap:wrap;
+  align-items:baseline; gap:.15rem .75rem; }}
+.kl-charthead b {{ color:{PRIMARY}; font-weight:700; font-size:.9375rem; line-height:1.4; }}
+.kl-charthead span {{ color:{MUTED}; font-size:.8125rem; line-height:1.4; }}
 @media (max-width: 640px) {{
   .kl-kpi__value {{ font-size:1.6rem; }}
   .kl-row {{ flex-wrap:wrap; }}
@@ -382,8 +394,9 @@ def styled_table(df: pd.DataFrame, columns: dict[str, Col], *, dim_rows=None, st
             sty = sty.map(fn, subset=[c])
     if dim_rows is not None:
         dim = pd.Series(list(dim_rows), dtype=bool)
-        rest = [c for c in cols if c not in levels]
-        sty = sty.apply(lambda r: [f"color: {MUTED}" if dim.iloc[r.name] else "" for _ in r], axis=1, subset=rest)
+        rest = [c for c in cols if c not in levels and c not in (styles or {})]   # sel bermakna tetap berwarna
+        sty = sty.apply(lambda r: [f"background-color: {HAIRLINE}; color: {MUTED}" if dim.iloc[r.name] else ""
+                                   for _ in r], axis=1, subset=rest)
     numeric = {"int", "dec2", "dec3", "dec4", "pct1", "pct2", "pctv"}
     config = {c: st.column_config.Column(columns[c].label, help=columns[c].help, width=columns[c].width,
                                          alignment="right" if columns[c].fmt in numeric else None)
@@ -413,8 +426,16 @@ PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["select2d", "l
 
 
 def chart(fig: go.Figure, *, height: int = 360, container=None):
-    fig.update_layout(template=TEMPLATE, height=height)
-    (container or st).plotly_chart(fig, theme=None, width="stretch", config=PLOTLY_CONFIG)
+    """Judul grafik digambar sebagai bilah panel bergaya deck di atas grafik (bukan judul Plotly), sehingga
+    membungkus dengan rapi di layar sempit dan tidak bertabrakan dengan legenda."""
+    title = fig.layout.title.text
+    subtitle = fig.layout.title.subtitle.text if fig.layout.title.subtitle else None
+    fig.update_layout(template=TEMPLATE, height=height, title=None, margin_t=8)
+    target = container or st
+    if title:
+        sub = f"<span>{html.escape(subtitle)}</span>" if subtitle else ""
+        target.html(f'<div class="kl-charthead"><b>{html.escape(title)}</b>{sub}</div>')
+    target.plotly_chart(fig, theme=None, width="stretch", config=PLOTLY_CONFIG)
 
 
 ID_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]

@@ -44,10 +44,11 @@ if demo:                                  # banner di atas SETIAP halaman selama
     st.info("**Mode demo** — isi MongoDB ini berasal dari `scripts/seed_demo.py`"
             + (f" (diisi {when:%Y-%m-%d %H:%M} UTC)" if when else "")
             + ": hanya dataset **sintetis** `twitter_bot_detection` (username buatan Faker) dan **agregat hasil "
-            "analisis tanpa identitas akun**.\n\n:small[Hasil batch dataset nyata, antrean moderator untuk akun "
-            "nyata, dan skor streaming dataset lain baru muncul setelah run lengkap: "
-            "`python scripts/download_datasets.py` → `bash run_all.sh` → pipeline analisis (`src/*_pipeline.py`) "
-            "→ `python src/synthesis.py` (lihat README).]", icon=":material/science:")
+            "analisis tanpa identitas akun**. Hasil batch dataset nyata, antrean moderator untuk akun nyata, dan "
+            "skor streaming dataset lain baru muncul setelah run lengkap.", icon=":material/science:")
+    with st.expander("Langkah run lengkap", icon=":material/terminal:"):
+        st.markdown("`python scripts/download_datasets.py` → `bash run_all.sh` → pipeline analisis "
+                    "(`src/*_pipeline.py`) → `python src/synthesis.py` (lihat README).")
 
 # ---------------------------------------------------------------- navigasi berkelompok
 pages, groups = {}, {}

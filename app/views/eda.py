@@ -12,28 +12,30 @@ CLASS_COLOR = {"bukan bot/spam": ui.CHART_3, "bot/spam": ui.PRIMARY}
 
 ds, cfg, role = dd.current_dataset()
 dq = dd.one("pipeline_dq", {"dataset": ds})
-ui.page_header(f"Pipeline · {ds}", f"Eksplorasi data · :blue[{ui.pipeline_name(ds)}]",
+ui.page_header("Pipeline · EDA", f"Eksplorasi data · :blue[{ui.pipeline_name(ds)}]",
                "Sebaran setiap fitur menurut kelas, korelasinya dengan label, dan jumlah rekaman per bulan.",
                source="pipeline_eda_sample", role=role)
 
 sample = dd.find("pipeline_eda_sample", {"dataset": ds})
 dd.need(len(sample) > 0, "Sampel EDA belum dimuat untuk dataset ini.")
 feats = [f for f in dq["numeric_features"] if f in sample.columns]
-f = st.columns([1, 2])[0].selectbox("Fitur", feats,
+f = st.columns([1, 2])[0].selectbox("Fitur", feats, format_func=ui.feature_label,
                                     help="Fitur numerik yang dipakai model; dua grafik di bawah mengikuti pilihan ini.")
 sample["kelas"] = sample["label"].map(CLASS)
 a, b = st.columns(2, gap="large")
 fig = px.histogram(sample, x=f, color="kelas", barmode="overlay", opacity=.65, nbins=40,
                    color_discrete_map=CLASS_COLOR, category_orders={"kelas": list(CLASS.values())})
-fig.update_layout(title=f"Distribusi {f}", yaxis_title="rekaman", yaxis_tickformat=",d")
+fig.update_layout(title=f"Distribusi {ui.feature_label(f)}", xaxis_title=ui.feature_label(f), yaxis_title="rekaman",
+                  yaxis_tickformat=",d")
 ui.chart(fig, container=a)
 fig = px.box(sample, x="kelas", y=f, color="kelas", color_discrete_map=CLASS_COLOR,
              category_orders={"kelas": list(CLASS.values())})
-fig.update_layout(title=f"Sebaran {f} per kelas", xaxis_title="", showlegend=False)
+fig.update_layout(title=f"Sebaran {ui.feature_label(f)} per kelas", xaxis_title="", yaxis_title=ui.feature_label(f),
+                  showlegend=False)
 ui.chart(fig, container=b)
 
 corr = pd.Series(dq["corr_with_label"], dtype=float).dropna().sort_values()
-fig = go.Figure(go.Bar(x=corr.values, y=corr.index, orientation="h",
+fig = go.Figure(go.Bar(x=corr.values, y=[ui.feature_label(c) for c in corr.index], orientation="h",
                        marker_color=[ui.PRIMARY if v >= 0 else ui.CHART_2 for v in corr.values],
                        hovertemplate="%{y}: r = %{x:.4f}<extra></extra>"))
 fig.update_layout(title="Korelasi tiap fitur dengan label", xaxis_title="r (Pearson)")
@@ -44,7 +46,8 @@ fs = dd.find("pipeline_feature_stats", {"dataset": ds})
 if len(fs):
     st.subheader("Statistik fitur per kelas", anchor=False)
     fs["kelas"] = fs["label"].map(lambda v: f"{v} · {CLASS.get(v, v)}")
-    ui.table(fs, {"feature": ui.Col("Fitur"), "kelas": ui.Col("Kelas"), "mean": ui.Col("Rata-rata", "dec3"),
+    fs["fitur"] = fs["feature"].map(ui.feature_label)
+    ui.table(fs, {"fitur": ui.Col("Fitur"), "kelas": ui.Col("Kelas"), "mean": ui.Col("Rata-rata", "dec3"),
                   "std": ui.Col("Simpangan baku", "dec3"), "median": ui.Col("Median", "dec3"),
                   "min": ui.Col("Min", "dec3"), "max": ui.Col("Maks", "dec3")})
 

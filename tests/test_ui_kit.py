@@ -107,6 +107,15 @@ def test_styled_table_formats_every_column_in_indonesian():
     assert sty.data["n_accounts"].tolist() == [3996, 1715]                        # nilai tetap angka (sort benar)
 
 
+def test_dimmed_rows_keep_meaningful_cell_styles():
+    df = pd.DataFrame({"nama": ["X", "Facebook"], "peran": ["Hasil utama", "Artefak · kasus peringatan"]})
+    sty, _ = ui.styled_table(df, {"nama": ui.Col("Dataset"), "peran": ui.Col("Peran")}, dim_rows=[False, True],
+                             styles={"peran": lambda v: "color: #B42318" if v.startswith("Artefak") else ""})
+    ctx = sty._compute().ctx
+    assert ("color", "#B42318") in ctx[(1, 1)]                       # peran artefak tetap merah
+    assert ("color", ui.MUTED) in ctx[(1, 0)] and not ctx.get((0, 0))   # hanya baris artefak yang diredupkan
+
+
 def test_column_labels_are_human():
     assert ui.humanize("share_of_all_inauthentic") == "Share of all inauthentic"
     assert ui.humanize("tweet_words__i") == "Tweet words i"

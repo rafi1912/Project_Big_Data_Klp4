@@ -15,6 +15,39 @@ ui.page_header("Risiko · Level", "Level risiko :blue[0–4]",
                "diturunkan dari bagian data lainnya.", source="risk_level_definitions")
 defs = dd.find("risk_level_definitions", sort=[("code", 1)])
 dd.need(len(defs) > 0, dd.NO_SYNTHESIS)
+summ = dd.find("risk_level_summary")
+
+
+def summary_row(dataset, kind, code):
+    if not len(summ) or dataset is None:
+        return None
+    hit = summ[(summ["dataset"] == dataset) & (summ["kind"] == kind) & (summ["level_code"].astype(str) == code)]
+    return hit.iloc[0] if len(hit) else None
+
+
+# ---------------------------------------------------------------- angka utama (dari ringkasan di halaman ini)
+roles = {d.get("dataset_role"): d["dataset"] for d in db["datasets"].find({}, {"_id": 0, "dataset": 1,
+                                                                             "dataset_role": 1})}
+main_ds, small_ds = roles.get("primary_result"), roles.get("supporting_small_sample")
+l2, ge2 = summary_row(main_ds, "per_level", "2"), summary_row(main_ds, "cumulative", ">=2")
+small_l2 = summary_row(small_ds, "per_level", "2")
+kpis = []
+if l2 is not None:
+    short = ui.analysis_name(main_ds).split(" (")[0]
+    kpis += [ui.KPI("verified", ui.fmt_pct(l2["precision_in_level"]), f"precision Level 2 di {short}",
+                    f"IK 95%: {ui.fmt_pct(l2['precision_ci95_low'])}–{ui.fmt_pct(l2['precision_ci95_high'])}",
+                    tone="accent"),
+             ui.KPI("checklist", ui.fmt_int(l2["n_accounts"]), f"akun {short} di Level 2",
+                    "masuk antrean tinjauan manusia")]
+    if ge2 is not None and pd.notna(ge2.get("recall_at_or_above")):
+        kpis.append(ui.KPI("search", ui.fmt_pct(ge2["recall_at_or_above"]),
+                           f"akun tidak autentik {short} yang tertangkap di Level ≥ 2"))
+if small_l2 is not None:
+    kpis.append(ui.KPI("verified", ui.fmt_pct(small_l2["precision_in_level"]),
+                       f"precision Level 2 di {ui.analysis_name(small_ds)}", ui.ROLE["supporting_small_sample"][0].lower(),
+                       tone="muted"))
+if kpis:
+    ui.kpi_row(kpis)
 defs["order"] = defs["code"].map(lambda c: ui.LEVEL_ORDER.index(c) if c in ui.LEVEL_ORDER else 99)
 defs = defs.sort_values("order")
 names_by_code = {str(r["code"]): r.get("name_id") for r in defs.to_dict("records")}
@@ -40,7 +73,6 @@ ui.insight("Level 3 dan 4 membutuhkan bukti koordinasi/amplifikasi antar akun (w
            "NA = tidak dapat dinilai, **bukan Level 0**.")
 
 # ---------------------------------------------------------------- distribusi dan precision per level
-summ = dd.find("risk_level_summary")
 per = summ[summ["kind"] == "per_level"].copy() if len(summ) else summ
 if len(per):
     per["level"] = per["level_code"].astype(str)

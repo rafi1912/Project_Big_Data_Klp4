@@ -8,7 +8,7 @@ import dash_data as dd
 import ui_kit as ui
 
 ds, cfg, role = dd.current_dataset()
-ui.page_header(f"Pipeline · {ds}", f"Model & evaluasi · :blue[{ui.pipeline_name(ds)}]",
+ui.page_header("Pipeline · Model", f"Model & evaluasi · :blue[{ui.pipeline_name(ds)}]",
                "Model terbaik dipilih pada data validasi; kartu metrik di bawah dihitung pada data uji.",
                source="pipeline_metrics", role=role)
 mt = dd.one("pipeline_metrics", {"dataset": ds})
@@ -18,13 +18,17 @@ ui.verdict(mt["verdict"])
 t = mt["test"]
 base = mt["baseline_majority_accuracy"]
 lift = t["accuracy"] - base
+# Angka biru = hasil yang bisa dipercaya. Vonis LEMAH (tanpa sinyal) atau WASPADA (curiga leakage) -> tinta.
+trusted = str(mt["verdict"]).startswith("WAJAR")
+tone = "" if trusted else "muted"
 ui.kpi_row([
-    ui.KPI("insights", ui.fmt_dec(mt["test_auc"]), "ROC-AUC (uji)", "0,5 = tebakan acak", tone="accent"),
+    ui.KPI("insights", ui.fmt_dec(mt["test_auc"]), "ROC-AUC (uji)", "0,5 = tebakan acak",
+           tone="accent" if trusted else "muted"),
     ui.KPI("target", ui.fmt_dec(t["accuracy"]), "Akurasi", f"{ui.fmt_signed(lift)} vs baseline",
-           caption_tone="up" if lift > 0 else "down"),
-    ui.KPI("filter_alt", ui.fmt_dec(t["precision_bot"]), "Precision bot"),
-    ui.KPI("search", ui.fmt_dec(t["recall_bot"]), "Recall bot"),
-    ui.KPI("balance", ui.fmt_dec(t["f1_bot"]), "F1 bot"),
+           tone=tone, caption_tone="up" if lift > 0 else "down"),
+    ui.KPI("filter_alt", ui.fmt_dec(t["precision_bot"]), "Precision bot", tone=tone),
+    ui.KPI("search", ui.fmt_dec(t["recall_bot"]), "Recall bot", tone=tone),
+    ui.KPI("balance", ui.fmt_dec(t["f1_bot"]), "F1 bot", tone=tone),
 ])
 st.caption(f"Model terbaik (dipilih pada data validasi): **{ui.MODEL_NAME.get(mt['best_model'], mt['best_model'])}** · "
            f"train/val/uji = {ui.fmt_int(mt['n_train'])}/{ui.fmt_int(mt['n_val'])}/{ui.fmt_int(mt['n_test'])} · "
@@ -61,8 +65,9 @@ a, b = st.columns(2, gap="large")
 imp = dd.find("pipeline_feature_importance", {"dataset": ds})
 if len(imp):
     imp = imp.sort_values("importance")
-    fig = go.Figure(go.Bar(x=imp["importance"], y=imp["feature"], orientation="h", marker_color=ui.PRIMARY,
-                           hovertemplate="%{y}: %{x:.4f}<extra></extra>"))
+    fig = go.Figure(go.Bar(x=imp["importance"], y=imp["feature"].map(ui.feature_label), orientation="h",
+                           marker_color=ui.PRIMARY, customdata=imp["feature"],
+                           hovertemplate="%{y} (%{customdata}): %{x:.4f}<extra></extra>"))
     fig.update_layout(title="Fitur paling berpengaruh", xaxis_title="importance")
     ui.chart(fig, container=a)
 pr = dd.find("pipeline_test_predictions", {"dataset": ds})

@@ -8,7 +8,7 @@ import dash_data as dd
 import ui_kit as ui
 
 ds, cfg, role = dd.current_dataset()
-ui.page_header(f"Pipeline · {ds}", f"Streaming scoring · :blue[{ui.pipeline_name(ds)}]",
+ui.page_header("Pipeline · Streaming", f"Streaming scoring · :blue[{ui.pipeline_name(ds)}]",
                "Micro-batch akun (dari data uji, disimulasikan oleh `simulate_feed.py`) diberi skor oleh "
                "`stream.py` (Spark Structured Streaming) dan ditulis ke MongoDB `stream_scores`. "
                "Di produksi sumbernya Kafka.", source="stream_scores", role=role)

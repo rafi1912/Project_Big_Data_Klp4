@@ -25,6 +25,7 @@ with st.container(border=True):
     top = int(f3.number_input("Tampilkan N akun teratas", 5, 500, 25))
 
 acc = dd.find("account_scores", {"dataset": d})
+gate_failed = acc["risk_level_basis"].eq("evidence_gate_failed_no_signal").any()
 scored = acc["rf_p_inauthentic"].notna().any()
 labelled = acc["label"].notna()
 if scored:
@@ -36,10 +37,13 @@ if scored:
     prec = sel["label"].mean() if len(sel) else None
     base = lab["label"].mean() if len(lab) else None
     ui.kpi_row([
-        ui.KPI("checklist", ui.fmt_int(acc["risk_level_code"].isin(pick).sum()), "akun di level terpilih"),
-        ui.KPI("label", ui.fmt_int(len(sel)), "akun berlabel di atas ambang", f"ambang skor {ui.fmt_dec(thr, 2)}"),
+        ui.KPI("checklist", ui.fmt_int(acc["risk_level_code"].isin(pick).sum()), "akun di level terpilih",
+               tone="muted" if gate_failed else ""),
+        ui.KPI("label", ui.fmt_int(len(sel)), "akun berlabel di atas ambang", f"ambang skor {ui.fmt_dec(thr, 2)}",
+               tone="muted" if gate_failed else ""),
+        # model yang gagal evidence gate tidak diberi warna "hasil": precision-nya tidak lebih baik dari acak
         ui.KPI("verified", ui.fmt_dec(prec) if prec is not None else "—", "precision pada ambang ini",
-               tone="accent"),
+               tone="muted" if gate_failed else "accent"),
         ui.KPI("casino", ui.fmt_dec(base) if base is not None else "—", "base rate (acak)",
                "precision bila akun dipilih acak", tone="muted"),
     ])

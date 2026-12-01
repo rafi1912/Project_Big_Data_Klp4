@@ -9,7 +9,7 @@ import ui_kit as ui
 ds, cfg, role = dd.current_dataset()
 dq = dd.one("pipeline_dq", {"dataset": ds})
 
-ui.page_header(f"Pipeline · {ds}", f"Kualitas data · :blue[{ui.pipeline_name(ds)}]",
+ui.page_header("Pipeline · Kualitas data", f"Kualitas data · :blue[{ui.pipeline_name(ds)}]",
                "Dari file mentah (bronze) ke baris bersih (silver): duplikat dan baris tanpa label dibuang, "
                "nilai kosong diukur per kolom.", source="pipeline_dq", role=role)
 

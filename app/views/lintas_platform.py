@@ -21,6 +21,31 @@ if "evidential_weight_order" in meta.columns:
 order = {d: i for i, d in enumerate(meta["dataset"])}
 role_of = dict(zip(meta["dataset"], meta.get("dataset_role", pd.Series(dtype=str))))
 
+mrows = []
+for m in db["model_metrics"].find({"models": {"$exists": True}}, {"_id": 0}):
+    for model, block in (m.get("models") or {}).items():
+        met = (block or {}).get("metrics") or {}
+        base = (met.get("baseline_majority_class") or {}).get("accuracy")
+        mrows.append({"dataset": m["dataset"], "model": model, "accuracy": met.get("accuracy"),
+                      "baseline_mayoritas": base, "balanced_accuracy": met.get("balanced_accuracy"),
+                      "mcc": met.get("mcc"), "roc_auc": met.get("roc_auc"), "pr_auc": met.get("pr_auc")})
+
+# ---------------------------------------------------------------- angka utama (hanya angka yang ada di halaman ini)
+primary = next((r for r in meta.to_dict("records") if r.get("dataset_role") == "primary_result"), None)
+kpis = [ui.KPI("stacks", ui.fmt_int(len(meta)), "dataset",
+               f"{ui.fmt_int(meta['platform'].nunique())} platform · urut bobot bukti", tone="muted")]
+if primary:
+    short = ui.analysis_name(primary["dataset"]).split(" (")[0]
+    kpis.append(ui.KPI("table_rows", ui.fmt_int(primary.get("n_rows")), f"baris {short}",
+                       "satu-satunya dataset nyata yang besar"))
+    rf = [r for r in mrows if r["dataset"] == primary["dataset"] and r["model"] == "random_forest"]
+    if rf:
+        kpis.append(ui.KPI("target", ui.fmt_pct(rf[0]["accuracy"], 2), f"akurasi Random Forest di {short}",
+                           f"baseline mayoritas {ui.fmt_pct(rf[0]['baseline_mayoritas'], 2)}", tone="accent"))
+        kpis.append(ui.KPI("insights", ui.fmt_dec(rf[0]["roc_auc"], 4), f"ROC-AUC di {short}",
+                           f"PR-AUC {ui.fmt_dec(rf[0]['pr_auc'], 4)}"))
+ui.kpi_row(kpis)
+
 # ---------------------------------------------------------------- tangga bobot bukti
 rows = []
 for i, r in enumerate(meta.to_dict("records"), start=1):
@@ -44,14 +69,6 @@ st.subheader("Dataset menurut bobot bukti", anchor=False)
 st.html(f'<ol class="kl-list" aria-label="Dataset menurut bobot bukti">{"".join(rows)}</ol>')
 
 # ---------------------------------------------------------------- metrik vs baseline
-mrows = []
-for m in db["model_metrics"].find({"models": {"$exists": True}}, {"_id": 0}):
-    for model, block in (m.get("models") or {}).items():
-        met = (block or {}).get("metrics") or {}
-        base = (met.get("baseline_majority_class") or {}).get("accuracy")
-        mrows.append({"dataset": m["dataset"], "model": model, "accuracy": met.get("accuracy"),
-                      "baseline_mayoritas": base, "balanced_accuracy": met.get("balanced_accuracy"),
-                      "mcc": met.get("mcc"), "roc_auc": met.get("roc_auc"), "pr_auc": met.get("pr_auc")})
 if mrows:
     st.subheader("Metrik data uji vs baseline kelas mayoritas", anchor=False)
     mt = pd.DataFrame(mrows)
@@ -60,14 +77,17 @@ if mrows:
     mt["nama"] = mt["dataset"].map(ui.analysis_name)
     mt["peran"] = mt["dataset"].map(lambda d: ui.ROLE.get(role_of.get(d), (ui.humanize(role_of.get(d) or "—"),))[0])
     mt["model_nama"] = mt["model"].map(lambda x: ui.MODEL_NAME.get(x, ui.humanize(x)))
-    ui.table(mt, {"nama": ui.Col("Dataset", width=165), "peran": ui.Col("Peran", width=175),
-                  "model_nama": ui.Col("Model", width=140), "accuracy": ui.Col("Akurasi", "pct2", width=80),
+    ui.table(mt, {"nama": ui.Col("Dataset", width=160), "peran": ui.Col("Peran", width=200),
+                  "model_nama": ui.Col("Model", width=138), "accuracy": ui.Col("Akurasi", "pct2", width=78),
                   "baseline_mayoritas": ui.Col("Baseline", "pct2", "Akurasi baseline kelas mayoritas.", width=85),
                   "balanced_accuracy": ui.Col("Balanced acc.", "pct2", "Balanced accuracy.", width=105),
-                  "mcc": ui.Col("MCC", "dec4", width=70), "roc_auc": ui.Col("ROC-AUC", "dec4", width=80),
-                  "pr_auc": ui.Col("PR-AUC", "dec4", width=80)},
-             dim_rows=mt["dataset"].map(lambda d: role_of.get(d) == "cautionary_artefact"))
-    st.caption("Baris abu-abu: dataset artefak (kasus peringatan); akurasinya tidak dikutip sebagai kemampuan deteksi.")
+                  "mcc": ui.Col("MCC", "dec4", width=70), "roc_auc": ui.Col("ROC-AUC", "dec4", width=72),
+                  "pr_auc": ui.Col("PR-AUC", "dec4", width=72)},
+             dim_rows=mt["dataset"].map(lambda d: role_of.get(d) == "cautionary_artefact"),
+             styles={"peran": lambda v: (f"background-color: {ui.DANGER_BG}; color: {ui.DANGER}; font-weight: 600"
+                                         if v == ui.ROLE["cautionary_artefact"][0] else "")})
+    st.caption("Baris berlatar abu-abu dengan peran merah: dataset artefak (kasus peringatan); akurasinya tidak "
+               "dikutip sebagai kemampuan deteksi.")
 
 # ---------------------------------------------------------------- arah indikator
 cc = dd.find("concept_comparison")
@@ -81,15 +101,15 @@ if len(cc):
     for i, name in enumerate(names):
         sub = cc[cc["nama"] == name]
         fig.add_trace(go.Scatter(
-            x=sub["auc"], y=sub["indicator"], mode="markers", name=name,
+            x=sub["auc"], y=sub["indicator"].map(ui.feature_label), mode="markers", name=name,
             marker=dict(size=10, color=palette[i % len(palette)], line=dict(color="#FFFFFF", width=1)),
             error_x=dict(type="data", symmetric=False, array=sub["auc_ci95_high"] - sub["auc"],
                          arrayminus=sub["auc"] - sub["auc_ci95_low"], color=palette[i % len(palette)],
                          thickness=1.5, width=4),
             hovertemplate=name + " · %{y}: AUC %{x:.3f}<extra></extra>"))
     fig.add_vline(x=0.5, line=dict(color=ui.INK, dash="dash", width=1))
-    fig.update_layout(title="ROC-AUC univariat indikator (0,5 = tidak membedakan)", xaxis_title="ROC-AUC",
-                      xaxis_range=[0, 1], scattermode="group")
+    fig.update_layout(title=dict(text="ROC-AUC univariat indikator", subtitle=dict(text="0,5 = tidak membedakan")),
+                      xaxis_title="ROC-AUC", xaxis_range=[0, 1], scattermode="group")
     ui.chart(fig, height=140 + 34 * cc["indicator"].nunique())
     st.caption("AUC > 0,5: nilai tinggi lebih sering pada akun tidak autentik; < 0,5: sebaliknya. Arah hanya "
                "diklaim bila interval kepercayaan 95% tidak memuat 0,5.")
