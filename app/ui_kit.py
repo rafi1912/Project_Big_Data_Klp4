@@ -140,6 +140,20 @@ CAUTION_ROLES = {"cautionary_artefact", "negative_control", "demo_synthetic"}
 ACTION_NAME = {"none": "Tidak diantrekan", "monitor": "Pantau / sampel QA; tinjau bila kapasitas ada",
                "human_review": "Tinjauan manusia, tanpa sanksi otomatis",
                "none_not_assessable": "Tidak ada; jangan disebut 'bersih'"}
+# risk_level_definitions.suggested_action (kalimat Inggris di synthesis.LEVELS) -> terjemahan per kode level
+LEVEL_ACTION_NAME = {"0": "tidak masuk antrean",
+                     "1": "pantau / sampel untuk QA; tinjau hanya bila kapasitas ada",
+                     "2": "antrean tinjauan manusia, urut menurut skor; tidak pernah sanksi otomatis",
+                     "3": "eskalasi ke analis investigasi (tetap manusia)",
+                     "4": "eskalasi sebagai investigasi kampanye (tetap manusia)",
+                     "NA": "tidak ada tindakan, dan jangan dilaporkan sebagai 'bersih'"}
+
+
+def level_action(code, raw=None) -> str:
+    """Tindakan untuk satu level dalam bahasa Indonesia; kode yang tidak dikenal memakai teks aslinya."""
+    return LEVEL_ACTION_NAME.get(level_code(code), text(raw))
+
+
 TIKTOK_TIER = {"secondary_context": "Konteks sekunder", "weak_signal_only": "Sinyal lemah saja",
                "no_indicator_fired": "Tidak ada indikator menyala",
                "behaviour_not_assessable": "Perilaku tidak dapat dinilai"}

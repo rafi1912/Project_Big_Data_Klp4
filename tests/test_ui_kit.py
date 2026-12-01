@@ -71,6 +71,16 @@ def test_level_names_match_synthesis():
     assert {info["role"] for info in syn.DATASET_INFO.values()} <= set(ui.ROLE)
 
 
+def test_level_actions_are_indonesian_per_code():
+    pytest.importorskip("scipy")
+    import synthesis as syn
+    assert set(ui.LEVEL_ACTION_NAME) == {lv["code"] for lv in syn.LEVELS}       # setiap level punya terjemahan
+    assert ui.level_action("2", "human review queue, ordered by score; never an automated sanction") == \
+        "antrean tinjauan manusia, urut menurut skor; tidak pernah sanksi otomatis"
+    assert ui.level_action(None) == ui.LEVEL_ACTION_NAME["NA"]                   # kosong = NA, bukan Level 0
+    assert ui.level_action("9", "raw action") == "raw action"                     # kode tak dikenal: teks asli
+
+
 def test_level_label_never_relies_on_colour_alone():
     assert ui.level_label("2") == "2 · Indikasi kuat tingkat akun - prioritas tinjauan manusia"
     assert ui.level_label(None) == "NA · Tidak dapat dinilai"          # kosong = NA, bukan Level 0

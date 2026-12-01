@@ -64,7 +64,7 @@ for r in defs.to_dict("records"):
                 f'<div class="kl-row__body"><div class="kl-row__title">{html.escape(ui.text(r.get("name_id"), c))}</div>'
                 f'<div class="kl-row__meta">Dokumen konsep §13: '
                 f'{html.escape(ui.text(r.get("name_concept_doc"), "tidak ada padanan"))} · Tindakan: '
-                f'<strong>{html.escape(ui.text(r.get("suggested_action")))}</strong></div></div>'
+                f'<strong>{html.escape(ui.level_action(c, r.get("suggested_action")))}</strong></div></div>'
                 f'<div class="kl-row__side">{reach}</div></li>')
 st.subheader("Tangga level risiko", anchor=False)
 st.html(f'<ul class="kl-list" aria-label="Tangga level risiko">{"".join(rows)}</ul>')
