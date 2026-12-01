@@ -6,6 +6,7 @@ jadi database lain di server yang sama tidak tersentuh.
 """
 import importlib.util
 import os
+import re
 
 import pytest
 
@@ -82,9 +83,16 @@ def test_every_page_renders_from_mongodb(demo_db, page):
     assert "scripts/seed_demo.py" in at.info[0].value
 
 
-def test_demo_row_count_is_labelled_as_demo_only(demo_db):
-    texts = [i.value for i in _run("Arsitektur & Data Lake").info]
-    assert any("hanya menghitung data demo" in t and "bukan** sistem lengkap" in t for t in texts)
+def _row_total_messages(at):
+    """Pesan info/success/warning yang menyebut total baris atau ambang jumlah baris (tidak ada lagi ambang)."""
+    pattern = re.compile(r"Total baris|100[.,]?000|\bminimum\b", re.IGNORECASE)
+    return [m.value for m in [*at.info, *at.success, *at.warning] if pattern.search(m.value)]
+
+
+def test_architecture_page_has_no_row_minimum_in_demo_mode(demo_db):
+    at = _run("Arsitektur & Data Lake")
+    assert at.info and at.info[0].value.startswith("**Mode demo**")    # status demo tetap terlihat
+    assert _row_total_messages(at) == []
 
 
 def test_unreachable_mongodb_stops_with_start_command(demo_db, monkeypatch):
@@ -109,5 +117,5 @@ def test_full_load_removes_the_demo_banner(demo_db):
     at = _run("Arsitektur & Data Lake")
     assert not at.exception
     assert not any("Mode demo" in i.value for i in at.info)
-    assert any("Total baris seluruh sumber berlabel" in w.value for w in [*at.warning, *at.success])
+    assert _row_total_messages(at) == []
     db.client.close()

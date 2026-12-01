@@ -124,17 +124,6 @@ if page == "Arsitektur & Data Lake":
     t = pd.DataFrame(rows)
     st.subheader("Isi data lake (zona bronze)")
     st.dataframe(t, width="stretch", hide_index=True)
-    total = int(t["baris"].sum())
-    ok = total >= 100_000
-    if demo:
-        st.info(f"Total baris **data demo**: **{total:,}** — angka ini hanya menghitung data demo (dataset "
-                "sintetis `twitter_bot_detection`), **bukan** sistem lengkap. Syarat minimum 100.000 baris dinilai "
-                "dari run lengkap (lihat README, bagian *Syarat 100.000 baris*).")
-    else:
-        (st.success if ok else st.warning)(
-            f"Total baris seluruh sumber berlabel: **{total:,}** — "
-            + ("memenuhi syarat minimum 100.000 baris." if ok else
-               "**belum** memenuhi syarat minimum 100.000 baris; tambahkan dataset (lihat README)."))
     st.subheader("Isi MongoDB")
     counts = pd.DataFrame([{"koleksi": c, "dokumen": db[c].estimated_document_count()}
                            for c in sorted(db.list_collection_names())])
