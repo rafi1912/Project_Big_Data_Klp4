@@ -25,6 +25,7 @@ data/           zona data lake (landing, bronze/silver/gold, curated, stream); d
 outputs/        keluaran jalur analisis: metrik & gambar di-commit, data per akun tidak
 config.yaml     dataset, zona data (paths), setelan model
 run_all.sh      runner kedua jalur
+notebooks/      walkthrough.ipynb: ringkasan proyek dari data sampai dashboard, dengan output
 tests/ docs/    test pytest; laporan, metodologi, arsitektur, ADR
 ```
 
@@ -35,6 +36,11 @@ bash run_all.sh all        # pipeline lalu analysis
 ```
 Satu skrip saja juga bisa, selalu dari root repo: `python src/pipeline/train.py`,
 `python src/analysis/twitter_pipeline.py --dataset real`.
+
+**Walkthrough untuk dosen:** [notebooks/walkthrough.ipynb](notebooks/walkthrough.ipynb) merangkum kedua jalur, hasil per
+platform, level risiko, dan streaming. Notebook itu hanya membaca file agregat yang di-commit (tanpa MongoDB, tanpa
+`.env`), dan hanya demo Spark kecilnya yang butuh data Instagram di `data/landing/`. Jalankan ulang dengan
+`jupyter nbconvert --to notebook --execute --inplace notebooks/walkthrough.ipynb` (paketnya ada di `requirements-dev.txt`).
 
 Nama berbeda, dataset **sama**: kedua jalur membaca file yang sama di `data/landing/<kunci>/`.
 
