@@ -1,4 +1,4 @@
-"""Komponen tampilan klp4.botradar: token desain dari pitch deck, format angka Indonesia, header halaman,
+"""Komponen tampilan BotRadar: token desain dari pitch deck, format angka Indonesia, header halaman,
 kartu KPI, callout, badge level risiko, tabel berlabel manusia, dan satu template Plotly.
 
 Modul ini tidak membaca MongoDB (itu tugas dash_data.py), sehingga fungsi format dan labelnya bisa diuji
@@ -17,6 +17,12 @@ import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC = APP_DIR / "static"
+BRAND = "BotRadar"
+
+
+def tab_title(page_title: str | None = None) -> str:
+    """Judul tab browser: 'Level Risiko · BotRadar'; tanpa halaman cukup 'BotRadar'."""
+    return f"{page_title} · {BRAND}" if page_title else BRAND
 
 # ---------------------------------------------------------------- token (pitch deck Figma)
 PRIMARY = "#1E5BD8"

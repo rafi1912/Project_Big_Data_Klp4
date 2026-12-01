@@ -183,8 +183,19 @@ def test_navigation_registry_lists_all_pages_in_groups():
 
 def test_brand_assets_are_vendored():
     """Font Manrope dan logo di-host sendiri (tanpa Google Fonts), lengkap dengan lisensi OFL."""
-    for f in ("Manrope-Variable.woff2", "Manrope-OFL.txt", "botradar-logo.svg", "botradar-mark.svg"):
+    for f in ("Manrope-Variable.woff2", "Manrope-OFL.txt", "botradar-logo.svg", "botradar-logo-white.svg",
+              "botradar-mark.svg", "favicon.svg", "favicon.png", "apple-touch-icon.png"):
         assert (ui.STATIC / f).is_file(), f
     assert "SIL Open Font License" in (ui.STATIC / "Manrope-OFL.txt").read_text(encoding="utf-8")
     config = (common.ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
     assert "fonts.googleapis" not in config and "app/static/Manrope-Variable.woff2" in config
+
+
+def test_tab_title_is_botradar():
+    assert ui.tab_title() == "BotRadar"
+    assert ui.tab_title("Level Risiko") == "Level Risiko · BotRadar"
+
+
+def test_no_old_brand_left_in_the_app():
+    for f in [*ui.APP_DIR.rglob("*.py"), common.ROOT / ".streamlit" / "config.toml"]:
+        assert "klp4.botradar" not in f.read_text(encoding="utf-8"), f
