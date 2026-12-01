@@ -33,3 +33,9 @@ def test_script_imports_when_run_from_repo_root(script):
                        capture_output=True, text=True, timeout=180)
     assert r.returncode == 0, r.stderr[-3000:]
 
+
+def test_run_all_rejects_unknown_mode():
+    r = subprocess.run(["bash", "run_all.sh", "bukan-mode"], cwd=common.ROOT,
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 2
+    assert "pipeline|analysis|all" in r.stderr
