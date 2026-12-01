@@ -181,8 +181,8 @@ Yang hanya muncul setelah **run lengkap**: hasil batch dataset nyata (Treiman, I
 antrean moderator untuk akun nyata (X, Instagram, Facebook, TikTok) dan skor streaming dataset lain.
 
 Database demo diberi penanda (koleksi `meta`, dokumen `demo_seed`): selama penanda itu ada, **setiap
-halaman diawali banner "Mode demo"** dan hitungan 100.000 baris di halaman Arsitektur disebut sebagai
-hitungan data demo, bukan sistem lengkap. `src/load_mongo.py` (langkah terakhir `run_all.sh`) dan
+halaman diawali banner "Mode demo"**, sehingga jumlah baris di halaman Arsitektur terbaca sebagai jumlah
+data demo, bukan sistem lengkap. `src/load_mongo.py` (langkah terakhir `run_all.sh`) dan
 `src/synthesis.py` menghapus penanda itu (beserta akun demo di `account_scores`) saat memuat hasil run lengkap.
 
 ## Tangkapan layar dashboard
@@ -256,10 +256,18 @@ identik antara bot dan bukan-bot → dataset ini **sintetis**: kosakata kolom `T
 Dashboard menampilkan peringatan ini secara otomatis. Pipeline yang sama diuji pada fixture berlabel
 yang SENGAJA diberi sinyal (hanya untuk uji kode, sudah dihapus) → AUC ≈ 0,97, jadi kode memang bisa belajar bila datanya punya sinyal.
 
-## Syarat 100.000 baris
-Twitter (50.000) + Instagram (±696) + Facebook (600) ≈ 51 ribu → **belum** memenuhi syarat. Dashboard (halaman
-Arsitektur & Data Lake) menghitung total otomatis. Tambahkan sumber berlabel yang nyata, mis. *Twitter Human-Bots*
-(37.438 akun, fitur level-akun) — verifikasi slug di Kaggle — lalu jalankan ulang `run_all.sh`.
+## Jumlah data
+Jumlah baris per sumber berlabel di zona bronze (sama dengan tabel *Isi data lake* di halaman Arsitektur & Data Lake):
+
+| Dataset | Platform | Baris | Catatan |
+|---|---|---:|---|
+| `twitter_bot_detection` | X | 50.000 | sintetis (Faker), hanya kontrol negatif |
+| `twitter_human_bots` | X | 37.438 | akun nyata, hasil utama |
+| `instagram_fake_spammer` | Instagram | 696 | |
+| `facebook_spam` | Facebook | 600 | |
+| **Total** | | **88.734** | baris berlabel |
+
+TikTok menambah 7.225 video / 6.693 author tanpa label (indikator perilaku, bukan data latih).
 
 ## Keterbatasan
 - Dataset diproses terpisah per platform; label bot/spam/fake belum tentu sepadan antar-platform.
