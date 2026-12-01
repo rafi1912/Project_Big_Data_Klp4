@@ -1,4 +1,4 @@
-"""Dashboard Streamlit — klp4.botradar, sistem Big Data deteksi akun bot/spam media sosial.
+"""Dashboard Streamlit — BotRadar, sistem Big Data deteksi akun bot/spam media sosial (Kelompok 4).
 Jalankan:  streamlit run app/streamlit_app.py
 
 Dashboard HANYA membaca MongoDB (Spark -> MongoDB -> dashboard). Isinya ditulis oleh
@@ -8,7 +8,8 @@ Tidak ada cadangan berupa file: bila MongoDB tidak terjangkau, halaman berhenti 
 Database yang diisi seed_demo.py bertanda `meta`/`demo_seed`: setiap halaman lalu diawali banner "Mode demo".
 
 File ini hanya kerangka: tema, koneksi, banner demo, navigasi berkelompok, dan pemilih dataset. Isi setiap
-halaman ada di app/views/; komponen tampilan dan format angka Indonesia di app/ui_kit.py.
+halaman ada di app/views/; komponen tampilan, ilustrasi, dan format angka Indonesia di app/ui_kit.py.
+Judul <title> awal dan meta tag di HTML yang dikirim Streamlit diatur scripts/patch_streamlit_head.py.
 """
 import sys
 from pathlib import Path
@@ -23,14 +24,16 @@ for p in (ROOT / "src", APP):
 import dash_data as dd  # noqa: E402
 import ui_kit as ui  # noqa: E402
 
-st.set_page_config(page_title="klp4.botradar · Deteksi Akun Bot", page_icon=str(ui.STATIC / "botradar-mark.svg"),
-                   layout="wide")
+# Judul ini dipasang JavaScript Streamlit. HTML awal (dibaca pratinjau tautan/mesin pencari) berjudul "Streamlit"
+# sampai scripts/patch_streamlit_head.py dijalankan di venv yang melayani situs, mis. ExecStartPre= di systemd.
+st.set_page_config(page_title=ui.tab_title(), page_icon=str(ui.STATIC / "favicon.png"), layout="wide")
 ui.inject_css()
 st.logo(str(ui.STATIC / "botradar-logo.svg"), size="large", icon_image=str(ui.STATIC / "botradar-mark.svg"))
 
 try:
     db = dd.connect()
 except Exception as e:                    # noqa: BLE001 - pesan apa pun, tanggapannya sama
+    ui.state_art("spot-goal-pipeline", offline=True)
     st.error(f"**MongoDB tidak dapat dihubungi** ({type(e).__name__}). Dashboard hanya membaca MongoDB "
              "dan tidak memakai file hasil sebagai cadangan. Nyalakan MongoDB dari root repo:\n\n"
              f"```bash\n{dd.START_CMD}\n```\n\nPastikan `.env` berisi user/password yang sama (lihat `.env.example`), "
@@ -58,6 +61,7 @@ for n in ui.NAV:
     pages[n.url_path] = page
     groups.setdefault(n.group, []).append(page)
 current = st.navigation(groups)
+st.set_page_config(page_title=ui.tab_title(current.title))      # tab: "Level Risiko · BotRadar"
 on_pipeline_page = any(n.url_path == current.url_path and n.group == ui.PIPELINE_GROUP for n in ui.NAV)
 
 # ---------------------------------------------------------------- pemilih dataset (hanya halaman pipeline)

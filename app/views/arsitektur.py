@@ -8,6 +8,7 @@ import ui_kit as ui
 db = dd.connect()
 info = dd.pipeline_info()
 
+ui.hero()
 ui.page_header("Sistem · Arsitektur", "Arsitektur sistem :blue[Big Data]",
                "Spark memproses (batch + streaming), **MongoDB menyajikan**. Dashboard ini hanya membaca MongoDB; "
                "tabel Power BI adalah ekspor CSV dari data yang sama.", source="pipeline_ingest_manifests")

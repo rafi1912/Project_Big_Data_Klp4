@@ -10,7 +10,7 @@ import ui_kit as ui
 ds, cfg, role = dd.current_dataset()
 ui.page_header("Pipeline · Model", f"Model & evaluasi · :blue[{ui.pipeline_name(ds)}]",
                "Model terbaik dipilih pada data validasi; kartu metrik di bawah dihitung pada data uji.",
-               source="pipeline_metrics", role=role)
+               source="pipeline_metrics", art="spot-goal-classification", role=role)
 ui.dataset_caution(role, cfg.get("note"))
 mt = dd.one("pipeline_metrics", {"dataset": ds})
 dd.need(mt is not None, "Model belum dilatih untuk dataset ini.")

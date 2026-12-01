@@ -175,9 +175,9 @@ tinjauan manusia*), serta `NA` (*tidak dapat dinilai*, bukan 0). Ambang ditentuk
 data jaringan yang tidak ada di dataset mana pun, sehingga tidak pernah diberikan. Tidak ada aksi otomatis:
 level tertinggi berarti antrean tinjauan manusia.
 
-## Dashboard (Streamlit, hanya membaca MongoDB)
+## Dashboard BotRadar (Streamlit, hanya membaca MongoDB)
 `streamlit run app/streamlit_app.py` (dari root repo, supaya tema `.streamlit/config.toml` terbaca) membuka
-8 halaman. **Semua halaman membaca MongoDB saja**; bila MongoDB tidak terjangkau, dashboard menampilkan perintah
+8 halaman dashboard **BotRadar**. **Semua halaman membaca MongoDB saja**; bila MongoDB tidak terjangkau, dashboard menampilkan perintah
 untuk menyalakannya lalu berhenti (tidak ada cadangan berupa file).
 
 Navigasi sidebar dikelompokkan: **Sistem** (Arsitektur & Data Lake), **Pipeline per dataset** (Kualitas Data,
@@ -185,8 +185,15 @@ EDA, Model & Evaluasi, Streaming; pemilih dataset hanya muncul di sini) dan **Mo
 Review Moderator, Level Risiko, Perbandingan Lintas Platform). Kerangka, banner demo, dan navigasi ada di
 `app/streamlit_app.py`; isi setiap halaman di `app/views/`; komponen tampilan dan format angka Indonesia (koma
 desimal, titik ribuan) di `app/ui_kit.py`. Tampilannya mengikuti pitch deck kelompok (lihat
-[DESIGN.md](DESIGN.md)); font Manrope di-host sendiri di `app/static/` (lisensi OFL), jadi dashboard tidak
+[DESIGN.md](DESIGN.md)); font Manrope, logo, favicon, dan ilustrasi vektor deck di-host sendiri di
+`app/static/` (font berlisensi OFL; asal ilustrasi di `app/static/illustrations/README.md`), jadi dashboard tidak
 memanggil layanan luar.
+
+Judul tab diatur aplikasi, tetapi HTML awal yang dikirim Streamlit (dibaca pratinjau tautan dan mesin pencari
+sebelum JavaScript berjalan) tetap berjudul "Streamlit". `python scripts/patch_streamlit_head.py` menulis
+`<title>BotRadar</title>`, favicon, dan meta deskripsi ke `index.html` milik Streamlit di venv yang menjalankannya;
+skrip ini idempoten, jadi aman dijalankan di setiap start service (mis. `ExecStartPre=`) dan setelah upgrade
+Streamlit. `--check` hanya memeriksa.
 
 | Halaman | Koleksi MongoDB | Diisi oleh |
 |---|---|---|

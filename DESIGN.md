@@ -1,5 +1,5 @@
 ---
-name: klp4.botradar
+name: BotRadar
 description: Dashboard Streamlit deteksi akun bot/spam lintas platform, dibaca seperti pitch deck Figma kelompok yang bisa dioperasikan.
 colors:
   primary: "#1E5BD8"
@@ -160,7 +160,7 @@ components:
     rounded: "{rounded.base}"
 ---
 
-# Design System: klp4.botradar
+# Design System: BotRadar
 
 ## Overview
 
@@ -178,6 +178,7 @@ Semua angka berformat Indonesia (koma desimal, titik ribuan, tanda minus tipogra
 - Datar: garis `border`/`hairline`, tanpa bayangan.
 - Biru = hasil tepercaya; tinta = hasil yang dibatasi; merah = artefak/kegagalan.
 - Tangga level risiko L0–L4/NA dengan warna dari slide 12 deck, teks selalu tinta.
+- Identitas BotRadar: wordmark + mark perisai-radar, ilustrasi spot vektor deck sebagai penunjuk halaman, pita pembuka biru hanya di beranda.
 
 ## Colors
 
@@ -247,7 +248,7 @@ Urutan halaman tetap: banner mode demo (bila ada) → kepala halaman (pill sumbe
 
 ## Elevation & Depth
 
-Datar sepenuhnya. Tidak ada `box-shadow` di CSS khusus. Kedalaman dinyatakan dengan garis 1px `border`, pemisah `hairline`, bidang `panel-blue` untuk informasi yang disorot, dan peredupan (`hairline` + `muted`) untuk yang tidak boleh dikutip.
+Datar sepenuhnya. Tidak ada `box-shadow` di CSS khusus. Satu-satunya lapisan bertumpuk adalah pita pembuka beranda (ilustrasi di lingkaran putih di atas lingkaran putih 10%), sama dengan sampul deck. Kedalaman dinyatakan dengan garis 1px `border`, pemisah `hairline`, bidang `panel-blue` untuk informasi yang disorot, dan peredupan (`hairline` + `muted`) untuk yang tidak boleh dikutip.
 
 ### Named Rules
 **The Flat Deck Rule.** Permukaan tidak pernah terangkat. Penekanan = bingkai biru 1,5px atau panel biru, bukan bayangan.
@@ -260,6 +261,28 @@ Sudut lembut bertingkat: 4px untuk `kode` sebaris, 8px untuk ubin kecil (ikon KP
 
 ### Kepala Halaman
 Satu kalimat klaim yang dipimpin judul. Baris atas: chip seksi di kiri (pill bergaris `primary` 1,5px, teks `primary` 600 0.875rem) berisi `grup · topik` sesuai navigasi, mis. `Pipeline · Model`, `Risiko · Level`. Chip ini pola deck yang dipin brief kelompok dan dipakai sebagai penunjuk arah, bukan hiasan. Di sebelahnya badge peran dataset bila relevan, dan pill sumber (`label-caps`, garis `border`, ikon database, `MONGODB · koleksi`) rata kanan. Lalu h1 dengan satu frasa biru, garis atas biru 2px dengan padding 0.75rem, dan subjudul `muted`.
+Di kanan chip dan judul ada ubin ilustrasi halaman (`art=`): panel `panel-blue` rasio 3:2, radius 14px, lebar
+maksimum 10.5rem, berisi satu ilustrasi spot deck. Ubin ini membantu orientasi (setiap halaman punya gambarnya
+sendiri) dan disembunyikan di bawah 640px supaya judul tetap di layar pertama.
+
+### Pita Pembuka (beranda)
+Hanya di halaman Arsitektur. Bidang `primary` radius 16px: wordmark putih, satu kalimat BotRadar 1.375rem/700
+putih, dan `hero-network` di lingkaran `panel-blue` bergaris putih 6px. Dua cincin putih beriak dua kali saat
+halaman dibuka (6 detik, ease-out) lalu diam; tidak beriak sama sekali bila `prefers-reduced-motion: reduce`. Tidak
+ada pill atau elemen yang tampak bisa diklik. Di bawah 640px ilustrasi disembunyikan supaya judul halaman masuk
+layar pertama.
+
+### Ilustrasi
+Aset vektor deck di `app/static/illustrations/` (lihat README di sana), selalu `<img alt="" aria-hidden="true">`
+lewat `ui.illustration()`: dekoratif, tidak pernah membawa informasi yang tidak ada di teks, tidak pernah di
+bawah teks atau tabel. Pemetaan tetap: Kualitas Data `spot-data-stack`, EDA `spot-goal-features`, Model
+`spot-goal-classification`, Streaming `spot-timeline`, Antrean `spot-human-in-loop`, Level Risiko
+`scene-review-queue`, Lintas Platform `spot-platforms`. Peran dataset di daftar bobot bukti memakai ubin 3:2
+kecil 3.5rem (`ui.ROLE_ART`): artefak `spot-file-blocks`, kontrol negatif `spot-dice`, tanpa label
+`icon-method-null-handling`, sampel kecil `spot-small-audience`, hasil utama `spot-goal-classification`. Keadaan
+kosong memakai `spot-goal-pipeline` (ubin 9rem, rata kiri dengan pesannya) di atas pesannya; MongoDB tidak
+terjangkau memakai versi abu-abu. Cincin radar deck
+(`radar-corner`) hanya menghiasi kaki sidebar, dan hanya bila layar cukup tinggi.
 
 ### Kartu KPI
 Ringkas dan jujur. Kartu putih, garis `border` 1px, radius 12px, padding 1rem 1.125rem; ubin ikon Material 2.25rem di `panel-blue`; nilai `kpi-value`; label 700 `ink`; keterangan `muted` 0.8125rem.
@@ -284,7 +307,7 @@ Judul grafik digambar di luar Plotly: panel `panel-blue` radius 8px, judul biru 
 `st.dataframe` lewat `ui.table`: label kolom bahasa Indonesia, angka rata kanan dan berformat Indonesia, header `sidebar-wash` dengan teks `muted`, garis `table-rule`. Sel level berwarna level + `ink` 600 + label `nomor · nama`. Baris redup: `hairline` + `muted`; sel bermakna (level, peran) tetap berwarna.
 
 ### Navigasi
-`st.navigation` berkelompok dengan ikon Material; halaman aktif memakai sorotan bawaan tema (latar biru muda, teks tebal). Di mobile sidebar runtuh ke tombol logo.
+`st.navigation` berkelompok dengan ikon Material; halaman aktif memakai sorotan bawaan tema (latar biru muda, teks tebal). Di atasnya wordmark BotRadar (`st.logo`), dan saat sidebar diciutkan hanya mark perisai-radar. Di mobile sidebar runtuh ke tombol mark. Judul tab: `Halaman · BotRadar`; HTML awal Streamlit diberi `<title>BotRadar</title>` dan meta deskripsi oleh `scripts/patch_streamlit_head.py`.
 
 ## Do's and Don'ts
 
@@ -299,7 +322,8 @@ Judul grafik digambar di luar Plotly: panel `panel-blue` radius 8px, judul biru 
 ### Don't:
 - **Don't** mewarnai biru angka yang tidak boleh dikutip sebagai kemampuan deteksi.
 - **Don't** menaruh teks putih di atas warna level risiko, atau menampilkan warna level tanpa nomor dan nama.
-- **Don't** menambah bayangan, gradien, atau animasi masuk; gerak hanya transisi bawaan Streamlit.
+- **Don't** menambah bayangan, gradien, atau animasi masuk. Gerak sendiri hanya riak cincin di pita beranda (dua kali saat dibuka, lalu diam), dan tidak ada sama sekali bila pengguna memilih gerak dikurangi.
+- **Don't** menaruh ilustrasi di belakang teks, angka, atau tabel, atau memakai ilustrasi sebagai satu-satunya pembawa arti; setiap ilustrasi dekoratif dan `aria-hidden`.
 - **Don't** memuat font dari Google Fonts atau CDN; Manrope di-host sendiri.
 - **Don't** menampilkan nama kolom snake_case atau angka berformat Inggris.
 - **Don't** mengisi chip seksi dengan teks dekoratif atau mengulang judul (chip hanya berisi `grup · topik`), dan jangan menambah label lain di atas judul.

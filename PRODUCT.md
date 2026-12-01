@@ -19,7 +19,7 @@ web
 
 ## Product Purpose
 
-klp4.botradar adalah sistem Big Data lintas platform untuk mendeteksi akun bot/spam. Spark memproses data
+BotRadar adalah sistem Big Data lintas platform untuk mendeteksi akun bot/spam. Spark memproses data
 Kaggle (batch dan streaming) dan menulis hasilnya ke MongoDB. Dashboard Streamlit hanya membaca MongoDB
 dan menyajikan arsitektur, kualitas data, EDA, evaluasi model, skor streaming, antrean review moderator,
 level risiko 0–4, dan perbandingan lintas platform. Berhasil berarti pembaca memahami seberapa kuat setiap
@@ -33,7 +33,8 @@ Dataset Twitter sintetis (Faker) adalah kontrol negatif. Level risiko adalah ant
 
 ## Operating Context
 
-- Live di `streamlit.aldio.dev` sebagai service systemd; MongoDB dibaca sebagai user read-only.
+- Live di `streamlit.aldio.dev` sebagai service systemd, terbuka untuk publik (tanpa login); MongoDB dibaca
+  sebagai user read-only.
 - Mode demo (`scripts/seed_demo.py`) mengisi MongoDB dengan data sintetis dan agregat tanpa identitas akun.
   Tangkapan layar yang masuk repo selalu diambil dari mode demo.
 - Dashboard dan pitch deck Figma kelompok harus terbaca sebagai satu produk.
@@ -49,8 +50,10 @@ Dataset Twitter sintetis (Faker) adalah kontrol negatif. Level risiko adalah ant
 
 ## Brand Commitments
 
-- Nama produk **klp4.botradar**; sistem desain mengikuti pitch deck Figma kelompok: font Manrope, warna
+- Nama produk **BotRadar** (karya Kelompok 4); sistem desain mengikuti pitch deck Figma kelompok: font Manrope, warna
   utama `#1E5BD8`, kartu KPI, bilah insight, warna level risiko yang sama di setiap grafik dan badge.
+- Wordmark, mark perisai-radar, favicon, dan sistem ilustrasi vektor BotRadar berasal dari deck yang sama
+  (`klp4-ui-ref/botradar_svg/`, di luar repo); salinannya ada di `app/static/`.
 - Format angka Indonesia: koma desimal, titik ribuan.
 
 ## Evidence on Hand

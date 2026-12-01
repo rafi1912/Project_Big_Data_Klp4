@@ -11,7 +11,7 @@ import ui_kit as ui
 db = dd.connect()
 meta = dd.find("datasets")
 ui.page_header("Sintesis · Lintas platform", "Perbandingan :blue[lintas platform]",
-               f"{len(meta)} dataset diurutkan menurut **bobot bukti**, bukan menurut akurasi.", source="datasets")
+               f"{len(meta)} dataset diurutkan menurut **bobot bukti**, bukan menurut akurasi.", source="datasets", art="spot-platforms")
 dd.need(len(meta) > 0, dd.NO_SYNTHESIS)
 ui.caution("**Bukan peringkat akurasi.** Mengurutkan platform menurut akurasi akan menaruh file Facebook yang "
            "tersusun per label di atas, dan X (satu-satunya dataset nyata yang besar) di bawah. Baris diurutkan "
@@ -60,6 +60,7 @@ for i, r in enumerate(meta.to_dict("records"), start=1):
     rows.append(
         f'<li class="kl-row{" kl-row--dim" if caution_row else ""}">'
         f'<span class="kl-rank{" kl-rank--dim" if caution_row else ""}" aria-label="urutan bobot bukti {i}">{i}</span>'
+        f'<span class="kl-row__art">{ui.illustration(ui.ROLE_ART.get(r.get("dataset_role"), "spot-platforms"))}</span>'
         f'<div class="kl-row__body"><div class="kl-row__title">{html.escape(ui.analysis_name(r["dataset"]))}</div>'
         f'<div class="kl-facts">{"".join(facts)}</div>'
         f'<div class="kl-quote">{html.escape(ui.text(r.get("verdict"), ""))}</div>'
