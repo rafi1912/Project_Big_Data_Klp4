@@ -14,7 +14,8 @@ informasi yang tidak ada di teks.
 | `spot-data-stack.svg` | header Kualitas Data |
 | `spot-goal-features.svg` | header EDA |
 | `spot-goal-classification.svg` | header Model & Evaluasi; peran "Hasil utama" di daftar bobot bukti |
-| `spot-timeline.svg` | header Streaming; peran "Tanpa label" (TikTok) |
+| `spot-timeline.svg` | header Streaming |
+| `icon-method-null-handling.svg` | peran "Tanpa label · indikator saja" (TikTok) di daftar bobot bukti |
 | `spot-human-in-loop.svg` | header Antrean Review Moderator |
 | `scene-review-queue.svg` | header Level Risiko |
 | `spot-platforms.svg` | header Perbandingan Lintas Platform |

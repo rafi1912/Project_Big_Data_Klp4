@@ -267,9 +267,10 @@ sendiri) dan disembunyikan di bawah 640px supaya judul tetap di layar pertama.
 
 ### Pita Pembuka (beranda)
 Hanya di halaman Arsitektur. Bidang `primary` radius 16px: wordmark putih, satu kalimat BotRadar 1.375rem/700
-putih, tiga pill peran sistem (putih 12% bergaris putih 32%), dan `hero-network` di lingkaran `panel-blue`
-bergaris putih 6px. Dua cincin putih beriak pelan (6 detik, ease-out) dari lingkaran itu; riak dimatikan bila
-`prefers-reduced-motion: reduce`. Di layar sempit ilustrasi naik ke atas teks dengan lebar 8.5rem.
+putih, dan `hero-network` di lingkaran `panel-blue` bergaris putih 6px. Dua cincin putih beriak dua kali saat
+halaman dibuka (6 detik, ease-out) lalu diam; tidak beriak sama sekali bila `prefers-reduced-motion: reduce`. Tidak
+ada pill atau elemen yang tampak bisa diklik. Di bawah 640px ilustrasi disembunyikan supaya judul halaman masuk
+layar pertama.
 
 ### Ilustrasi
 Aset vektor deck di `app/static/illustrations/` (lihat README di sana), selalu `<img alt="" aria-hidden="true">`
@@ -277,9 +278,10 @@ lewat `ui.illustration()`: dekoratif, tidak pernah membawa informasi yang tidak 
 bawah teks atau tabel. Pemetaan tetap: Kualitas Data `spot-data-stack`, EDA `spot-goal-features`, Model
 `spot-goal-classification`, Streaming `spot-timeline`, Antrean `spot-human-in-loop`, Level Risiko
 `scene-review-queue`, Lintas Platform `spot-platforms`. Peran dataset di daftar bobot bukti memakai ubin 3:2
-kecil (`ui.ROLE_ART`): artefak `spot-file-blocks`, kontrol negatif `spot-dice`, tanpa label `spot-timeline`,
-sampel kecil `spot-small-audience`, hasil utama `spot-goal-classification`. Keadaan kosong memakai
-`spot-goal-pipeline` di atas pesannya; MongoDB tidak terjangkau memakai versi abu-abu. Cincin radar deck
+kecil 3.5rem (`ui.ROLE_ART`): artefak `spot-file-blocks`, kontrol negatif `spot-dice`, tanpa label
+`icon-method-null-handling`, sampel kecil `spot-small-audience`, hasil utama `spot-goal-classification`. Keadaan
+kosong memakai `spot-goal-pipeline` (ubin 9rem, rata kiri dengan pesannya) di atas pesannya; MongoDB tidak
+terjangkau memakai versi abu-abu. Cincin radar deck
 (`radar-corner`) hanya menghiasi kaki sidebar, dan hanya bila layar cukup tinggi.
 
 ### Kartu KPI
@@ -320,7 +322,7 @@ Judul grafik digambar di luar Plotly: panel `panel-blue` radius 8px, judul biru 
 ### Don't:
 - **Don't** mewarnai biru angka yang tidak boleh dikutip sebagai kemampuan deteksi.
 - **Don't** menaruh teks putih di atas warna level risiko, atau menampilkan warna level tanpa nomor dan nama.
-- **Don't** menambah bayangan, gradien, atau animasi masuk. Gerak sendiri hanya riak cincin di pita beranda, dan itu berhenti bila pengguna memilih gerak dikurangi.
+- **Don't** menambah bayangan, gradien, atau animasi masuk. Gerak sendiri hanya riak cincin di pita beranda (dua kali saat dibuka, lalu diam), dan tidak ada sama sekali bila pengguna memilih gerak dikurangi.
 - **Don't** menaruh ilustrasi di belakang teks, angka, atau tabel, atau memakai ilustrasi sebagai satu-satunya pembawa arti; setiap ilustrasi dekoratif dan `aria-hidden`.
 - **Don't** memuat font dari Google Fonts atau CDN; Manrope di-host sendiri.
 - **Don't** menampilkan nama kolom snake_case atau angka berformat Inggris.

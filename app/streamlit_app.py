@@ -24,6 +24,8 @@ for p in (ROOT / "src", APP):
 import dash_data as dd  # noqa: E402
 import ui_kit as ui  # noqa: E402
 
+# Judul ini dipasang JavaScript Streamlit. HTML awal (dibaca pratinjau tautan/mesin pencari) berjudul "Streamlit"
+# sampai scripts/patch_streamlit_head.py dijalankan di venv yang melayani situs, mis. ExecStartPre= di systemd.
 st.set_page_config(page_title=ui.tab_title(), page_icon=str(ui.STATIC / "favicon.png"), layout="wide")
 ui.inject_css()
 st.logo(str(ui.STATIC / "botradar-logo.svg"), size="large", icon_image=str(ui.STATIC / "botradar-mark.svg"))

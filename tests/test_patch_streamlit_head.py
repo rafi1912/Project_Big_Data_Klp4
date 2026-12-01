@@ -62,7 +62,8 @@ def test_cli_on_a_copy_of_the_installed_index(ph, tmp_path, capsys):
     copy = tmp_path / "index.html"
     shutil.copy(ph.streamlit_index(), copy)                                               # salinan, bukan venv
     original = copy.read_text(encoding="utf-8")
-    assert ph.main(["--index", str(copy), "--check"]) == 1
+    # venv ini bisa sudah ter-patch (mis. ExecStartPre di server deploy); --check harus mencerminkan keadaan itu
+    assert ph.main(["--index", str(copy), "--check"]) == (0 if ph.is_patched(original) else 1)
     assert ph.main(["--index", str(copy)]) == 0
     first = copy.read_text(encoding="utf-8")
     assert "<title>BotRadar</title>" in first

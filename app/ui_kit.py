@@ -147,7 +147,7 @@ CAUTION_ROLES = {"cautionary_artefact", "negative_control", "demo_synthetic"}
 # Ilustrasi per peran dataset, sama dengan kartu audit di pitch deck (Facebook = blok file, sintetis = dadu, …).
 ROLE_ART = {"primary_result": "spot-goal-classification", "supporting_small_sample": "spot-small-audience",
             "cautionary_artefact": "spot-file-blocks", "negative_control": "spot-dice",
-            "unlabelled_indicators": "spot-timeline", "demo_synthetic": "spot-dice"}
+            "unlabelled_indicators": "icon-method-null-handling", "demo_synthetic": "spot-dice"}
 # account_scores.suggested_action (synthesis.ACTION) -> terjemahan tindakan di risk_level_definitions
 ACTION_NAME = {"none": "Tidak diantrekan", "monitor": "Pantau / sampel QA; tinjau bila kapasitas ada",
                "human_review": "Tinjauan manusia, tanpa sanksi otomatis",
@@ -327,24 +327,21 @@ CSS = f"""
   align-items:center; gap:1.5rem; background:{PRIMARY}; color:#FFFFFF; border-radius:16px;
   padding:1.75rem 2rem; }}
 .kl-hero__logo {{ height:2.25rem; width:auto; display:block; }}
-.kl-hero__tag {{ margin:.9rem 0 1.1rem; font-size:1.375rem; line-height:1.35; font-weight:700; letter-spacing:-.01em;
+.kl-hero__tag {{ margin:.9rem 0 0; font-size:1.375rem; line-height:1.35; font-weight:700; letter-spacing:-.01em;
   max-width:32ch; color:#FFFFFF; }}
-.kl-hero .kl-hero__steps {{ list-style:none; display:flex; flex-wrap:wrap; gap:.5rem; margin:0; padding:0; }}
-.kl-hero .kl-hero__steps li {{ margin:0; padding:.3rem .8rem; border-radius:999px; background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.32); font-size:.875rem; font-weight:600; color:#FFFFFF; }}
 .kl-hero__art {{ position:relative; justify-self:center; width:min(15rem, 100%); aspect-ratio:1; }}
 .kl-hero__art::before {{ content:""; position:absolute; inset:-28%; border-radius:50%; background:rgba(255,255,255,.10); }}
 .kl-hero__art img {{ position:relative; z-index:2; width:100%; height:100%; display:block; border-radius:50%;
   background:{PANEL}; border:6px solid #FFFFFF; box-sizing:border-box; }}
 .kl-hero__ring {{ position:absolute; z-index:1; inset:0; border-radius:50%; border:2px solid rgba(255,255,255,.55);
-  animation:kl-ripple 6s cubic-bezier(.16,1,.3,1) infinite; }}
+  animation:kl-ripple 6s cubic-bezier(.16,1,.3,1) 2 both; }}
 .kl-hero__ring:nth-of-type(2) {{ animation-delay:3s; }}
 @keyframes kl-ripple {{ from {{ transform:scale(1); opacity:.7; }} to {{ transform:scale(1.42); opacity:0; }} }}
 .kl-hero__spark {{ position:absolute; width:1.1rem; height:1.1rem; color:#FFFFFF; opacity:.9; }}
-.kl-state {{ display:flex; justify-content:center; padding:.5rem 0 0; }}
-.kl-state .kl-art__tile {{ max-width:12rem; }}
+.kl-state {{ display:flex; justify-content:flex-start; padding:.5rem 0 0; }}
+.kl-state .kl-art__tile {{ max-width:9rem; }}
 .kl-state--off img {{ filter:grayscale(1); opacity:.55; }}
-.kl-row__art {{ flex:none; width:4.75rem; aspect-ratio:3/2; border-radius:10px; background:{PANEL};
+.kl-row__art {{ flex:none; width:3.5rem; aspect-ratio:3/2; border-radius:10px; background:{PANEL};
   display:flex; align-items:center; justify-content:center; padding:.3rem; }}
 .kl-row__art img {{ width:100%; height:100%; object-fit:contain; display:block; }}
 .kl-row--dim .kl-row__art img {{ opacity:.7; }}
@@ -352,7 +349,7 @@ CSS = f"""
 @media (max-width: 640px) {{
   .kl-art, [data-testid="stColumn"]:has(> div .kl-art), [data-testid="stColumn"]:has(.kl-art) {{ display:none; }}
   .kl-hero {{ grid-template-columns:1fr; padding:1.25rem 1.25rem 1.5rem; gap:1rem; }}
-  .kl-hero__art {{ order:-1; width:8.5rem; justify-self:start; }}
+  .kl-hero__art {{ display:none; }}
   .kl-hero__tag {{ font-size:1.125rem; }}
   .kl-row__art {{ display:none; }}
 }}
@@ -407,13 +404,12 @@ def illustration(name: str, cls: str = "") -> str:
 
 
 def hero():
-    """Pita pembuka BotRadar di halaman utama (pola sampul deck): wordmark putih, satu kalimat, tiga peran sistem,
-    dan ilustrasi jaringan di lingkaran. Riak cincin berhenti bila pengguna memilih gerak dikurangi."""
+    """Pita pembuka BotRadar di halaman utama (pola sampul deck): wordmark putih, satu kalimat, dan ilustrasi
+    jaringan di lingkaran. Cincin beriak dua kali saat halaman dibuka lalu diam; tidak beriak sama sekali bila
+    pengguna memilih gerak dikurangi. Di layar sempit ilustrasi disembunyikan supaya judul halaman tetap terlihat."""
     st.html(f'<section class="kl-hero" aria-label="{BRAND}">'
             f'<div><img class="kl-hero__logo" src="{STATIC_URL}/botradar-logo-white.svg" alt="{BRAND}">'
-            f'<p class="kl-hero__tag">{html.escape(TAGLINE)}</p>'
-            '<ul class="kl-hero__steps"><li>Spark memproses</li><li>MongoDB menyajikan</li>'
-            '<li>Moderator memutuskan</li></ul></div>'
+            f'<p class="kl-hero__tag">{html.escape(TAGLINE)}</p></div>'
             '<div class="kl-hero__art" aria-hidden="true"><span class="kl-hero__ring"></span>'
             f'<span class="kl-hero__ring"></span>{illustration("hero-network")}</div>'
             + SPARKLE.format(pos="right:46%;top:14%") + SPARKLE.format(pos="right:3%;bottom:10%;width:.8rem")
