@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 import common
-import tiktok_pipeline as tp
+from analysis import tiktok_pipeline as tp
 
 ROOT = common.ROOT
 

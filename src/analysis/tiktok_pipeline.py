@@ -26,7 +26,7 @@ Input: data/landing/tiktok_videos/tiktok_merged_data_deduplicated.csv (config.ya
 reads the labelled platforms' landing files and outputs/metrics/*.json if present.
 
 Run from the repo root (Java 17 on PATH or JAVA_HOME set):
-    python src/tiktok_pipeline.py
+    python src/analysis/tiktok_pipeline.py
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
 import common  # noqa: E402
 
 TRACK = "tiktok"

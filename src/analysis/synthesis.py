@@ -25,8 +25,8 @@ and builds four things on top:
 Run from the repo root after the four platform tracks (Java 17 on PATH or JAVA_HOME set;
 MongoDB settings in .env, see .env.example):
     docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d
-    python src/synthesis.py              # everything
-    python src/synthesis.py --skip-mongo # analysis + CSVs only
+    python src/analysis/synthesis.py              # everything
+    python src/analysis/synthesis.py --skip-mongo # analysis + CSVs only
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
 import common  # noqa: E402
 
 ROOT = common.PROJECT_ROOT
@@ -1452,7 +1452,7 @@ def load_mongo(spark, acc_sdf, side, metrics, payload_extra, use_connector):
     client = MongoClient(uri, serverSelectionTimeoutMS=8000)
     client.admin.command("ping")
     db = client[dbname]
-    import load_mongo as pipeline_loader  # src/load_mongo.py: the demo marker lives there
+    from pipeline import load_mongo as pipeline_loader  # src/pipeline/load_mongo.py: the demo marker lives there
     if pipeline_loader.clear_demo_marker(db):
         log("  demo marker removed: this database now holds a full run")
     write_path = None

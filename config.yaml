@@ -71,7 +71,7 @@ datasets:
       di sini terutama mempelajari blok file, bukan perilaku spam. Kasus peringatan, bukan hasil utama.
 
 # ------------------------------------------------------------
-# Dataset TANPA label: hanya dipakai jalur analisis (src/tiktok_pipeline.py) dan ikut diunduh
+# Dataset TANPA label: hanya dipakai jalur analisis (src/analysis/tiktok_pipeline.py) dan ikut diunduh
 # oleh scripts/download_datasets.py. TIDAK ikut ingest/process/train, karena tahap itu
 # membutuhkan kolom label. Tidak ada label yang dibuat-buat untuk dataset ini.
 # ------------------------------------------------------------

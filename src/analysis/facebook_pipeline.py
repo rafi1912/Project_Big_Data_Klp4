@@ -2,7 +2,7 @@
 
 Run from the repo root (Java 17 on PATH or JAVA_HOME set):
 
-    python src/facebook_pipeline.py
+    python src/analysis/facebook_pipeline.py
 
 Data: Kaggle ``khajahussainsk/facebook-spam-dataset`` in data/landing/facebook_spam/
 (scripts/download_datasets.py) - one file, 600 rows, 497 legit / 103 spam
@@ -31,13 +31,13 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
 
 import numpy as np
 import pandas as pd
 
 import common
-import profile_tracks_utils as U
+from analysis import profile_tracks_utils as U
 
 TRACK = "facebook"
 RAW_FILE = common.landing_path("facebook_spam") / "Facebook Spam Dataset.csv"

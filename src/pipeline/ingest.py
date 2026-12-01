@@ -8,11 +8,13 @@
 """
 import hashlib, json, sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 from pyspark.errors import AnalysisException
 from pyspark.sql import functions as F
 
-from common import get_spark, load_config, path_of, report_dir, snake_all
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+from common import get_spark, load_config, path_of, report_dir, snake_all  # noqa: E402
 
 EXT = {".csv", ".tsv", ".json", ".jsonl"}
 

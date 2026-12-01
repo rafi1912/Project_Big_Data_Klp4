@@ -13,7 +13,7 @@ sintesis. Semua angka berasal dari file di repositori ini, bukan dari ingatan at
 | `outputs/metrics/cross_platform_comparison.json` | hasil sintesis (perbandingan konsep, level risiko, verifikasi MongoDB) |
 | `docs/{twitter,instagram,facebook,tiktok}_findings.md` | temuan rinci tiap track |
 | `docs/mongodb_powerbi.md` | koneksi MongoDB, skema koleksi, tabel Power BI |
-| `src/synthesis.py` | kode sintesis (dapat dijalankan ulang) |
+| `src/analysis/synthesis.py` | kode sintesis (dapat dijalankan ulang) |
 
 Nama metrik dan nama kolom sengaja tidak diterjemahkan.
 
@@ -637,7 +637,7 @@ db.risk_level_definitions.find({}, {code:1, name_concept_doc:1, name_id:1}).sort
 NA  null                               Tidak dapat dinilai
 ```
 
-`src/synthesis.py` juga menjalankan pemeriksaan otomatis dan **gagal (assert)** bila ada yang tidak
+`src/analysis/synthesis.py` juga menjalankan pemeriksaan otomatis dan **gagal (assert)** bila ada yang tidak
 cocok. Pemeriksaannya: jumlah dokumen = jumlah baris pandas; jumlah per dataset sama; tabel level
 yang dihitung ulang di MongoDB **identik** dengan tabel cross-fitted Python; dataset yang gagal
 gerbang tersimpan seluruhnya sebagai null; akurasi RF X yang dibaca balik = 0,8538; dan level 0–4
@@ -777,9 +777,9 @@ Dari root repo, setelah `pip install -r requirements.txt`, Java 17 di PATH (atau
 ```bash
 python scripts/download_datasets.py
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d
-python src/twitter_faker_check.py && python src/twitter_pipeline.py
-python src/instagram_pipeline.py && python src/facebook_pipeline.py && python src/tiktok_pipeline.py
-python src/synthesis.py
+python src/analysis/twitter_faker_check.py && python src/analysis/twitter_pipeline.py
+python src/analysis/instagram_pipeline.py && python src/analysis/facebook_pipeline.py && python src/analysis/tiktok_pipeline.py
+python src/analysis/synthesis.py
 ```
 
 Sintesis berjalan sekitar satu menit (Spark 2 core, driver 2 GB). Opsi `--skip-mongo` hanya menjalankan
@@ -788,7 +788,7 @@ kali, connector Spark-MongoDB di-resolve dari Maven Central (cache di `~/.ivy2`)
 
 | File yang ditulis track sintesis | Isi | Di-commit |
 |---|---|---|
-| `src/synthesis.py` | pipeline sintesis | ya |
+| `src/analysis/synthesis.py` | pipeline sintesis | ya |
 | `outputs/metrics/cross_platform_comparison.json` | semua angka sintesis + hasil verifikasi MongoDB | tidak (memuat id akun) |
 | [`outputs/figures/synthesis_concept_direction.png`](../outputs/figures/synthesis_concept_direction.png) | arah tiap konsep perilaku per platform | ya |
 | [`outputs/figures/synthesis_importance_by_concept.png`](../outputs/figures/synthesis_importance_by_concept.png) | porsi importance per konsep | ya |

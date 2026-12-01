@@ -1,13 +1,15 @@
 """Simulator sumber data streaming: memutar ulang akun dari DATA UJI (held-out) sebagai
 micro-batch CSV ke data/stream/incoming/<dataset>/ (di produksi: producer Kafka).
 
-  python simulate_feed.py <dataset> --batches 5 --size 200 --interval 3
+  python src/pipeline/simulate_feed.py <dataset> --batches 5 --size 200 --interval 3
 """
-import argparse, shutil, time
+import argparse, shutil, sys, time
+from pathlib import Path
 
 import pandas as pd
 
-from common import load_config, path_of, snake
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+from common import load_config, path_of, snake  # noqa: E402
 
 
 def main():

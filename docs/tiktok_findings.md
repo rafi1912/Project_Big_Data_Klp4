@@ -1,7 +1,7 @@
 # TikTok track: findings
 
 Group "Penyayang Claude", Teknologi Big Data, SV IPB University.
-Pipeline: `src/tiktok_pipeline.py`. Metrics: [`outputs/metrics/tiktok.json`](../outputs/metrics/tiktok.json).
+Pipeline: `src/analysis/tiktok_pipeline.py`. Metrics: [`outputs/metrics/tiktok.json`](../outputs/metrics/tiktok.json).
 Author table: `outputs/predictions/tiktok_author_profile.csv` (generated locally, not committed: per-author output, docs/adr/0007). Figures: `outputs/figures/tiktok_*.png`.
 
 > **This data has no ground truth, and none was created.**
@@ -409,7 +409,7 @@ sanction list.
 
 ```bash
 # dari root repo; Java 17 di PATH atau JAVA_HOME di-set (lihat README)
-python src/tiktok_pipeline.py
+python src/analysis/tiktok_pipeline.py
 ```
 
 Spark runs in local mode through `common.get_spark` (2g driver, 3 cores) with session

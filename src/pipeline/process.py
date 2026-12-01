@@ -7,12 +7,14 @@ yang dibuang diam-diam):
   5. tandai fitur yang mencurigakan (korelasi |r| tinggi dengan label = indikasi leakage).
 """
 import json, sys
+from pathlib import Path
 
 import pandas as pd
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
-from common import detect_label, get_spark, load_config, path_of, report_dir, standardize
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+from common import detect_label, get_spark, load_config, path_of, report_dir, standardize  # noqa: E402
 
 META = ["_source_file", "_ingested_at", "_batch_id"]
 

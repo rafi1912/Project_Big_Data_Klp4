@@ -1,7 +1,7 @@
 # X / Twitter track: findings
 
 Group "Penyayang Claude", Teknologi Big Data, SV IPB University.
-Pipeline: `src/twitter_pipeline.py` (Spark MLlib, uses `src/common.py`). Optional provenance check: `src/twitter_faker_check.py`.
+Pipeline: `src/analysis/twitter_pipeline.py` (Spark MLlib, uses `src/common.py`). Optional provenance check: `src/analysis/twitter_faker_check.py`.
 Numbers: [`outputs/metrics/twitter_synthetic.json`](../outputs/metrics/twitter_synthetic.json), [`outputs/metrics/twitter_real.json`](../outputs/metrics/twitter_real.json).
 Per-account scores: `outputs/predictions/twitter_synthetic_scored.csv`, `outputs/predictions/twitter_real_scored.csv`
 (generated locally, not committed: per-account output, docs/adr/0007).
@@ -123,7 +123,7 @@ them on every run, except the Faker comparison, which is a separate optional scr
 | Label balance | real collections are rarely 50/50 | 25,018 / 24,982 (binomial p = 0.88 against exactly 50/50) |
 
 We verified these findings independently of the group's earlier profiling, and they agree with
-it. The Faker comparison is reproducible with `python src/twitter_faker_check.py <dir with
+it. The Faker comparison is reproducible with `python src/analysis/twitter_faker_check.py <dir with
 faker>`. Faker is installed outside the project venv, because modelling does not need it.
 
 ### 3.3 The full pipeline anyway
@@ -441,8 +441,8 @@ It also shows that the checks distinguish "the model is weak" from "there is not
 
 ```bash
 # dari root repo; Java 17 di PATH atau JAVA_HOME di-set (lihat README)
-python src/twitter_pipeline.py                 # both datasets, about 19 min on this box
-python src/twitter_pipeline.py --figures-only  # redraw figures from the JSON, no Spark
+python src/analysis/twitter_pipeline.py                 # both datasets, about 19 min on this box
+python src/analysis/twitter_pipeline.py --figures-only  # redraw figures from the JSON, no Spark
 ```
 
 Spark runs in local mode with 3 cores and 2 GB of driver memory, per the contract. The seed is
@@ -454,8 +454,8 @@ and it completed without error.
 
 | Path | Content |
 |---|---|
-| `src/twitter_pipeline.py` | end-to-end pipeline for both datasets |
-| `src/twitter_faker_check.py` | optional Faker provenance check → [`outputs/metrics/twitter_synthetic_faker_check.json`](../outputs/metrics/twitter_synthetic_faker_check.json) |
+| `src/analysis/twitter_pipeline.py` | end-to-end pipeline for both datasets |
+| `src/analysis/twitter_faker_check.py` | optional Faker provenance check → [`outputs/metrics/twitter_synthetic_faker_check.json`](../outputs/metrics/twitter_synthetic_faker_check.json) |
 | [`outputs/metrics/twitter_real.json`](../outputs/metrics/twitter_real.json), `twitter_synthetic.json` | contract-shaped metrics, plus `dataset_validation`, `vendor_split_check`, permutation importance, CV tables and the collinearity diagnostics |
 | `outputs/predictions/twitter_real_scored.csv` | 7,474 held-out accounts: `id`, `screen_name`, label, RF and LR probability and prediction, sorted by RF score |
 | `outputs/predictions/twitter_synthetic_scored.csv` | the same for the 9,872 held-out synthetic rows |

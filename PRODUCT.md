@@ -55,7 +55,7 @@ Dataset Twitter sintetis (Faker) adalah kontrol negatif. Level risiko adalah ant
 
 ## Evidence on Hand
 
-- Data demo dan agregat di repo (`demo/analysis_aggregates.json`, `reports/`, `data/gold/` sintetis).
+- Data demo dan agregat di repo (`demo/analysis_aggregates.json`, keluaran pipeline sintetis di `demo/pipeline/`).
 - Referensi visual deck: `klp4-ui-ref/04.png`, `09.png`, `12.png`, `14.png` (di luar repo).
 - Tidak ada testimoni, pengguna, atau klaim kinerja selain angka yang dihitung pipeline.
 

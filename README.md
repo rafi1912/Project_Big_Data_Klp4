@@ -10,6 +10,42 @@ Landing (CSV mentah) → Ingestion (Spark batch, manifest sha256) → Bronze (Pa
   → MongoDB (lapisan penyajian) → Dashboard Streamlit  (+ ekspor CSV untuk Power BI)
 ```
 
+## Struktur kode
+Dua jalur pemodelan di atas file mentah yang sama, satu modul bersama, satu runner
+(peran tiap jalur: *Dua jalur pemodelan* di bawah).
+
+```
+src/common.py   modul bersama kedua jalur: config, Spark, standardize(), helper analisis, MongoDB
+src/pipeline/   jalur operasional per tahap: ingest → process → train → load_mongo, plus simulate_feed → stream
+src/analysis/   jalur analisis: *_pipeline.py per platform, profile_tracks_utils, twitter_faker_check, synthesis
+app/            dashboard Streamlit (hanya membaca MongoDB)
+scripts/        unduh dataset, isi database demo, ekspor agregat demo
+demo/           data demo yang di-commit: pipeline/ (keluaran batch sintetis) + analysis_aggregates.json
+data/           zona data lake (landing, bronze/silver/gold, curated, stream); dibuat saat run, tidak di-commit
+outputs/        keluaran jalur analisis: metrik & gambar di-commit, data per akun tidak
+config.yaml     dataset, zona data (paths), setelan model
+run_all.sh      runner kedua jalur
+tests/ docs/    test pytest; laporan, metodologi, arsitektur, ADR
+```
+
+```bash
+bash run_all.sh            # = pipeline: ingest → process → train → load_mongo, semua dataset di data/landing/
+bash run_all.sh analysis   # twitter → instagram → facebook → tiktok → synthesis
+bash run_all.sh all        # pipeline lalu analysis
+```
+Satu skrip saja juga bisa, selalu dari root repo: `python src/pipeline/train.py`,
+`python src/analysis/twitter_pipeline.py --dataset real`.
+
+Nama berbeda, dataset **sama**: kedua jalur membaca file yang sama di `data/landing/<kunci>/`.
+
+| Dataset | Jalur operasional (kunci `config.yaml`) | Jalur analisis (nama track) |
+|---|---|---|
+| X/Twitter akun nyata (Treiman) | `twitter_human_bots` | `twitter_real` |
+| X/Twitter sintetis (kontrol negatif) | `twitter_bot_detection` | `twitter_synthetic` |
+| Instagram | `instagram_fake_spammer` | `instagram` |
+| Facebook | `facebook_spam` | `facebook` |
+| TikTok (tanpa label) | `tiktok_videos` (hanya diunduh, tidak ikut pipeline) | `tiktok` |
+
 ## Tech stack
 | Lapisan | Teknologi |
 |---|---|
@@ -21,15 +57,6 @@ Landing (CSV mentah) → Ingestion (Spark batch, manifest sha256) → Bronze (Pa
 | Sumber data | Kaggle lewat `kagglehub` (`scripts/download_datasets.py`) |
 | Kualitas kode | ruff (lint), pytest (test), GitHub Actions (CI) — lihat [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-## ⚠️ Perbaikan link dataset (kenapa link lama tidak bisa dibuka)
-Ketiga slug di dokumen "LINK DATASET" dan notebook EDA kehilangan tanda hubung. Yang benar:
-
-| Platform | Slug yang SALAH | Slug yang BENAR |
-|---|---|---|
-| Twitter | `goyaladi/twitter-botdetection-dataset` | `goyaladi/twitter-bot-detection-dataset` |
-| Instagram | `free4ever1/instagram-fakespammer-genuine-accounts` | `free4ever1/instagram-fake-spammer-genuine-accounts` |
-| Facebook | `khajahussainsk/facebookspam-dataset` | `khajahussainsk/facebook-spam-dataset` |
-
 ## Cara menjalankan
 Butuh Python 3.12 (3.10+ seharusnya jalan), **Java 17** (Spark), dan `pip install -r requirements.txt`
 (di Colab: `!apt-get -qq install openjdk-17-jdk-headless` lalu `pip install pyspark==3.5.3`).
@@ -39,31 +66,18 @@ cp .env.example .env && chmod 600 .env  # isi user/password MongoDB
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d    # MongoDB (lihat di bawah)
 python scripts/download_datasets.py     # unduh ke data/landing/<kunci>/ (butuh kaggle.json), ATAU taruh CSV manual
 bash run_all.sh                         # ingest → process → train → muat hasil ke MongoDB
-cd src && python simulate_feed.py twitter_bot_detection --reset --batches 5 --size 200 --interval 3 &
-python stream.py twitter_bot_detection  # skor micro-batch → MongoDB stream_scores (--once: proses lalu berhenti)
-cd .. && streamlit run app/streamlit_app.py
+bash run_all.sh analysis                # jalur analisis + sintesis (lihat *Jalur analisis lintas platform*)
+python src/pipeline/simulate_feed.py twitter_bot_detection --reset --batches 5 --size 200 --interval 3 &
+python src/pipeline/stream.py twitter_bot_detection  # skor micro-batch → MongoDB stream_scores (--once: proses lalu berhenti)
+streamlit run app/streamlit_app.py
 ```
 Tanpa Kaggle dan tanpa Spark, dashboard tetap bisa dibuka dengan data demo (lihat *Dashboard*):
 `python scripts/seed_demo.py`.
-Menambah dataset baru = tambah satu blok di `config.yaml` (label, kolom ID/teks/waktu). Kolom label
-dideteksi otomatis jika `label_column: null`; nilai asli label dicatat di dashboard → **verifikasi pemetaan 0/1**.
-
-## Catatan migrasi
-- **Nama kolom berawalan `#` berubah** (perbaikan `snake()`): `#friends` → `n_friends`,
-  `#tags/post` → `n_tags_post` (sebelumnya `#tags/post` dan `tags/post` sama-sama menjadi `tags_post`
-  sehingga Spark gagal dengan `AMBIGUOUS_REFERENCE`). Dataset yang terdampak: `facebook_spam` dan
-  `instagram_fake_spammer`. Bronze/silver yang dibangun dengan nama lama harus dibangun ulang:
-  ```bash
-  rm -rf data/bronze data/silver && bash run_all.sh
-  ```
-  Manifest ingest tidak perlu dihapus: `ingest.py` hanya melewati file yang batch-nya (`_batch_id`)
-  memang ada di bronze; entri manifest tanpa data di bronze dibuang dan file-nya di-ingest ulang.
-- **Kolom identitas tidak lagi menjadi fitur**: `facebook_spam` (`profile id`) dan
-  `twitter_human_bots` (`c0` = indeks baris tanpa nama, `split` = pembagian buatan penyusun dataset).
-  Bronze tidak berubah; cukup ulangi processing dan training:
-  ```bash
-  cd src && python process.py && python train.py
-  ```
+Slug Kaggle yang benar ada di `config.yaml`, dengan tanda hubung (mis. `goyaladi/twitter-bot-detection-dataset`);
+slug di dokumen "LINK DATASET" dan notebook EDA lama kehilangan tanda hubung itu sehingga tidak bisa dibuka.
+Menambah dataset baru = tambah satu blok di `config.yaml` (label, kolom ID/teks/waktu; kolom ID tidak pernah
+menjadi fitur). Kolom label dideteksi otomatis jika `label_column: null`; nilai asli label dicatat di dashboard
+→ **verifikasi pemetaan 0/1**.
 
 ## Dua jalur pemodelan (penting dibaca sebelum mengutip angka)
 Repo ini punya dua jalur pemodelan di atas `data/landing/` yang sama, dengan peran berbeda
@@ -71,8 +85,8 @@ Repo ini punya dua jalur pemodelan di atas `data/landing/` yang sama, dengan per
 
 | Jalur | Skrip | Prosedur | Peran |
 |---|---|---|---|
-| **Operasional** | `ingest.py → process.py → train.py → stream.py` | split 70/15/15, LR/RF/GBT dipilih di data validasi | menjalankan data lake, streaming, dan dashboard |
-| **Analisis** | `*_pipeline.py` + `synthesis.py` | split berstrata 80:20 (seed 42), RF + LR, CV di dalam data latih, audit leakage | **menghasilkan setiap angka di [laporan akhir](docs/FINAL_REPORT.md)** |
+| **Operasional** | `src/pipeline/`: `ingest.py → process.py → train.py → stream.py` | split 70/15/15, LR/RF/GBT dipilih di data validasi | menjalankan data lake, streaming, dan dashboard |
+| **Analisis** | `src/analysis/`: `*_pipeline.py` + `synthesis.py` | split berstrata 80:20 (seed 42), RF + LR, CV di dalam data latih, audit leakage | **menghasilkan setiap angka di [laporan akhir](docs/FINAL_REPORT.md)** |
 
 Angka di halaman *Model & Evaluasi* dashboard berasal dari jalur operasional dan bisa sedikit berbeda dari
 laporan. Untuk dikutip, pakai laporan akhir.
@@ -92,32 +106,34 @@ laporan, setelah diperiksa bebas identitas akun. File yang memuat id akun atau i
 dibuat ulang secara lokal ([ADR 0007](docs/adr/0007-no-dataset-or-per-account-output.md)).
 
 ## Jalur analisis lintas platform
-Selain pipeline operasional di atas, `src/` memuat pipeline analisis per platform yang menghasilkan
+Selain pipeline operasional di atas, `src/analysis/` memuat pipeline analisis per platform yang menghasilkan
 angka-angka di laporan. Semuanya membaca file mentah yang sama di `data/landing/<kunci>/` dan menulis
 ke `outputs/` (metrik JSON, gambar) serta `outputs/predictions/` (skor per akun, tidak di-commit).
 
 | Skrip | Dataset (`data/landing/…`) | Keluaran utama |
 |---|---|---|
-| `src/twitter_faker_check.py` | `twitter_bot_detection` | `outputs/metrics/twitter_synthetic_faker_check.json` (bukti dataset sintetis) |
-| `src/twitter_pipeline.py` | `twitter_bot_detection` (kontrol negatif), `twitter_human_bots` (hasil utama X) | `outputs/metrics/twitter_{synthetic,real}.json`, gambar `outputs/figures/twitter_*.png` |
-| `src/instagram_pipeline.py` | `instagram_fake_spammer` (`train.csv` + `test.csv`, digabung lalu di-split ulang) | `outputs/metrics/instagram.json`, `outputs/figures/instagram_*.png` |
-| `src/facebook_pipeline.py` | `facebook_spam` (kasus peringatan: file urut per label) | `outputs/metrics/facebook.json`, `outputs/figures/facebook_*.png` |
-| `src/tiktok_pipeline.py` | `tiktok_videos` (blok `unlabelled_datasets`, **tanpa label**) | `outputs/metrics/tiktok.json`, `outputs/figures/tiktok_*.png`; profil per author di `outputs/predictions/` |
-| `src/synthesis.py` | keluaran keempat track di atas | perbandingan lintas platform, **level risiko 0–4**, tabel per akun ke `data/curated/` + **MongoDB**, ekspor CSV Power BI ke `outputs/powerbi/` |
+| `src/analysis/twitter_faker_check.py` | `twitter_bot_detection` | `outputs/metrics/twitter_synthetic_faker_check.json` (bukti dataset sintetis) |
+| `src/analysis/twitter_pipeline.py` | `twitter_bot_detection` (kontrol negatif), `twitter_human_bots` (hasil utama X) | `outputs/metrics/twitter_{synthetic,real}.json`, gambar `outputs/figures/twitter_*.png` |
+| `src/analysis/instagram_pipeline.py` | `instagram_fake_spammer` (`train.csv` + `test.csv`, digabung lalu di-split ulang) | `outputs/metrics/instagram.json`, `outputs/figures/instagram_*.png` |
+| `src/analysis/facebook_pipeline.py` | `facebook_spam` (kasus peringatan: file urut per label) | `outputs/metrics/facebook.json`, `outputs/figures/facebook_*.png` |
+| `src/analysis/tiktok_pipeline.py` | `tiktok_videos` (blok `unlabelled_datasets`, **tanpa label**) | `outputs/metrics/tiktok.json`, `outputs/figures/tiktok_*.png`; profil per author di `outputs/predictions/` |
+| `src/analysis/synthesis.py` | keluaran keempat track di atas | perbandingan lintas platform, **level risiko 0–4**, tabel per akun ke `data/curated/` + **MongoDB**, ekspor CSV Power BI ke `outputs/powerbi/` |
 
 ```bash
-python src/twitter_faker_check.py          # beberapa detik, tanpa Spark
-python src/twitter_pipeline.py             # ±18 menit (CV 3-fold Random Forest pada 37 ribu akun)
-python src/twitter_pipeline.py --dataset real
-python src/instagram_pipeline.py           # ±4,5 menit (CV berulang, split lottery, learning curve)
-python src/facebook_pipeline.py            # ±3 menit
-python src/tiktok_pipeline.py              # <1 menit; jalankan SETELAH track lain (membaca metriknya)
-python src/synthesis.py                    # ±1 menit; butuh MongoDB (lihat di bawah) atau --skip-mongo
+python src/analysis/twitter_faker_check.py      # beberapa detik, tanpa Spark
+python src/analysis/twitter_pipeline.py         # ±18 menit (CV 3-fold Random Forest pada 37 ribu akun)
+python src/analysis/twitter_pipeline.py --dataset real
+python src/analysis/instagram_pipeline.py       # ±4,5 menit (CV berulang, split lottery, learning curve)
+python src/analysis/facebook_pipeline.py        # ±3 menit
+python src/analysis/tiktok_pipeline.py          # <1 menit; jalankan SETELAH track lain (membaca metriknya)
+python src/analysis/synthesis.py                # ±1 menit; butuh MongoDB (lihat di bawah) atau --skip-mongo
 ```
+`bash run_all.sh analysis` menjalankan twitter (kedua dataset) → instagram → facebook → tiktok → synthesis.
+`twitter_faker_check.py` tidak ikut: hasilnya sudah di-commit di `outputs/metrics/` dan dibaca `twitter_pipeline.py`.
 Prosedurnya sama untuk setiap dataset: split berstrata 80:20 (seed 42), bobot kelas dari data latih,
 CV 3-fold di dalam data latih, Random Forest (model utama) dan Logistic Regression (baseline), lalu
 satu kali evaluasi di data uji terhadap baseline kelas mayoritas.
-Instagram dan Facebook berbagi definisi model di `src/profile_tracks_utils.py`; karena datanya kecil
+Instagram dan Facebook berbagi definisi model di `src/analysis/profile_tracks_utils.py`; karena datanya kecil
 (696 dan 600 akun), keduanya juga melaporkan CV berulang di dalam data latih dan interval bootstrap.
 
 TikTok berbeda: datanya **tidak berlabel**, jadi tidak ada classifier dan tidak ada akurasi. Pipeline
@@ -134,7 +150,7 @@ cp .env.example .env          # lalu isi user/password (jangan di-commit)
 chmod 600 .env
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d     # nyalakan
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env ps        # status (healthy)
-python src/synthesis.py                                                       # isi koleksi + verifikasi
+python src/analysis/synthesis.py                                                       # isi koleksi + verifikasi
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env down      # matikan (data tetap)
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env down -v   # matikan + hapus data
 ```
@@ -168,17 +184,17 @@ memanggil layanan luar.
 
 | Halaman | Koleksi MongoDB | Diisi oleh |
 |---|---|---|
-| Arsitektur & Data Lake | `pipeline_ingest_manifests`, `pipeline_datasets`, jumlah dokumen tiap koleksi | `run_all.sh` → `src/load_mongo.py` |
-| Kualitas Data, EDA, Model & Evaluasi | `pipeline_dq`, `pipeline_eda_sample`, `pipeline_feature_stats`, `pipeline_monthly_counts`, `pipeline_metrics`, `pipeline_roc`, `pipeline_feature_importance`, `pipeline_test_predictions` | `src/load_mongo.py` |
-| Streaming (simulasi) | `stream_scores` | `src/stream.py` (setiap micro-batch) |
-| Antrean Review Moderator | `account_scores` (filter dataset + level risiko; precision di atas ambang vs base rate bila ada label) | `src/synthesis.py` |
-| Level Risiko | `risk_level_definitions`, `risk_level_summary`, agregasi `account_scores` | `src/synthesis.py` |
-| Perbandingan Lintas Platform | `datasets`, `model_metrics`, `concept_comparison`, `coordination_evidence` | `src/synthesis.py` |
+| Arsitektur & Data Lake | `pipeline_ingest_manifests`, `pipeline_datasets`, jumlah dokumen tiap koleksi | `run_all.sh` → `src/pipeline/load_mongo.py` |
+| Kualitas Data, EDA, Model & Evaluasi | `pipeline_dq`, `pipeline_eda_sample`, `pipeline_feature_stats`, `pipeline_monthly_counts`, `pipeline_metrics`, `pipeline_roc`, `pipeline_feature_importance`, `pipeline_test_predictions` | `src/pipeline/load_mongo.py` |
+| Streaming (simulasi) | `stream_scores` | `src/pipeline/stream.py` (setiap micro-batch) |
+| Antrean Review Moderator | `account_scores` (filter dataset + level risiko; precision di atas ambang vs base rate bila ada label) | `src/analysis/synthesis.py` |
+| Level Risiko | `risk_level_definitions`, `risk_level_summary`, agregasi `account_scores` | `src/analysis/synthesis.py` |
+| Perbandingan Lintas Platform | `datasets`, `model_metrics`, `concept_comparison`, `coordination_evidence` | `src/analysis/synthesis.py` |
 
 **Data demo** (`python scripts/seed_demo.py`, butuh database kosong; `--reset` menghapus isi database
 `MONGO_DB` dulu) memuat hanya data tanpa identitas akun nyata:
-- hasil batch + skor streaming dataset **sintetis** `twitter_bot_detection` yang di-commit di `reports/` dan
-  `data/gold/` (username buatan Faker) → halaman 1–5 berisi dataset itu saja;
+- hasil batch + skor streaming dataset **sintetis** `twitter_bot_detection` yang di-commit di `demo/pipeline/`
+  (username buatan Faker) → halaman 1–5 berisi dataset itu saja;
 - agregat hasil analisis dari run lengkap (`demo/analysis_aggregates.json`, dibuat
   `scripts/export_demo_snapshot.py` yang menolak menulis bila ada pola identitas) → halaman Level Risiko
   dan Perbandingan Lintas Platform menampilkan angka hasil run lengkap;
@@ -190,8 +206,8 @@ antrean moderator untuk akun nyata (X, Instagram, Facebook, TikTok) dan skor str
 
 Database demo diberi penanda (koleksi `meta`, dokumen `demo_seed`): selama penanda itu ada, **setiap
 halaman diawali banner "Mode demo"**, sehingga jumlah baris di halaman Arsitektur terbaca sebagai jumlah
-data demo, bukan sistem lengkap. `src/load_mongo.py` (langkah terakhir `run_all.sh`) dan
-`src/synthesis.py` menghapus penanda itu (beserta akun demo di `account_scores`) saat memuat hasil run lengkap.
+data demo, bukan sistem lengkap. `src/pipeline/load_mongo.py` (langkah terakhir `run_all.sh pipeline`) dan
+`src/analysis/synthesis.py` menghapus penanda itu (beserta akun demo di `account_scores`) saat memuat hasil run lengkap.
 
 ## Tangkapan layar dashboard
 Tangkapan layar di bawah diambil dalam **mode demo** (database diisi `python scripts/seed_demo.py`), **bukan**
@@ -217,8 +233,9 @@ Halaman lain: [Kualitas Data](docs/img/dashboard/02-kualitas-data.png) ·
 [Perbandingan Lintas Platform](docs/img/dashboard/08-lintas-platform.png).
 
 ## Modul bersama `src/common.py`
-Satu modul dipakai semua skrip di `src/`:
-- **konfigurasi & skema**: `load_config`, `path_of`, `landing_path`, `report_dir`, `snake`/`snake_all`,
+Satu modul dipakai kedua jalur (`src/pipeline/` dan `src/analysis/`):
+- **konfigurasi & skema**: `load_config`, `path_of`, `landing_path`, `report_dir`, `snake`/`snake_all`
+  (`#` di awal nama kolom menjadi `n_`: `#friends` → `n_friends`, sehingga `#tags/post` ≠ `tags/post`),
   `detect_label`, `standardize` (dipakai batch *dan* streaming, jadi fitur training = fitur scoring);
 - **Spark**: `get_spark(name, driver_memory="2g", cores=None)`; `cores=None` = semua core (`local[*]`),
   driver 2 GB, 8 shuffle partition, UI mati, zona waktu UTC;
@@ -255,15 +272,6 @@ pytest           # test unit di tests/ (sebagian memakai Spark lokal kecil)
 CI (GitHub Actions) menjalankan keduanya plus cek format judul PR di setiap pull request.
 Alur kerja tim (branch, PR, review, merge) ada di [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Hasil uji pada data yang tersedia (Twitter-Bot Detection, 50.000 baris)
-Pipeline berjalan penuh (ingest → process → train → streaming 3 micro-batch → 6 halaman dashboard tanpa error).
-Namun **model tidak menemukan sinyal**: ROC-AUC uji ≈ 0,50 pada ketiga algoritma, akurasi 0,498 vs baseline 0,500.
-Penyebab ada di data, bukan di kode: tweet berupa kalimat acak, distribusi fitur seragam, rata-rata fitur
-identik antara bot dan bukan-bot → dataset ini **sintetis**: kosakata kolom `Tweet` persis 971 kata daftar
-`lorem` milik library Faker. Dataset ini dipertahankan sebagai **kontrol negatif**. Jangan melaporkannya sebagai "akurasi deteksi".
-Dashboard menampilkan peringatan ini secara otomatis. Pipeline yang sama diuji pada fixture berlabel
-yang SENGAJA diberi sinyal (hanya untuk uji kode, sudah dihapus) → AUC ≈ 0,97, jadi kode memang bisa belajar bila datanya punya sinyal.
-
 ## Jumlah data
 Jumlah baris per sumber berlabel di zona bronze (sama dengan tabel *Isi data lake* di halaman Arsitektur & Data Lake):
 
@@ -279,6 +287,10 @@ TikTok menambah 7.225 video / 6.693 author tanpa label (indikator perilaku, buka
 
 ## Keterbatasan
 - Dataset diproses terpisah per platform; label bot/spam/fake belum tentu sepadan antar-platform.
+- `twitter_bot_detection` (50.000 baris) terbukti **sintetis**: kosakata kolom `Tweet` persis 971 kata daftar
+  `lorem` Faker, dan model tidak menemukan sinyal (ROC-AUC uji ≈ 0,50; akurasi 0,498 vs baseline 0,500). Dataset
+  ini hanya **kontrol negatif**, jangan dilaporkan sebagai akurasi deteksi
+  ([ADR 0001](docs/adr/0001-synthetic-x-as-negative-control.md)); dashboard menampilkan peringatan ini otomatis.
 - `facebook_spam` berisi 497 profil label 0 dan 103 label 1 (bukan 500/100 seperti kartu Kaggle) yang
   tersusun **dua blok berurutan menurut label**. Akurasi tinggi pada dataset ini terutama mencerminkan
   blok file, bukan perilaku spam; laporkan sebagai kasus peringatan, bukan kemampuan deteksi.

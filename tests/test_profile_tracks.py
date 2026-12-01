@@ -5,8 +5,8 @@ import pytest
 
 pytest.importorskip("sklearn")
 pytest.importorskip("scipy")
-import facebook_pipeline as fb  # noqa: E402
-import profile_tracks_utils as U  # noqa: E402
+from analysis import facebook_pipeline as fb  # noqa: E402
+from analysis import profile_tracks_utils as U  # noqa: E402
 
 
 def test_model_params_records_every_setting():

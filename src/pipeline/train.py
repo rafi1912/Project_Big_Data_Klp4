@@ -9,6 +9,7 @@ Praktik anti-leakage / anti-klaim-berlebihan:
   * `verdict` otomatis memperingatkan bila AUC ~ 0.5 (tidak ada sinyal) atau terlalu sempurna.
 """
 import json, sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -20,7 +21,8 @@ from pyspark.ml.functions import vector_to_array
 from pyspark.sql import Window
 from pyspark.sql import functions as F
 
-from common import get_spark, load_config, path_of, report_dir
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+from common import get_spark, load_config, path_of, report_dir  # noqa: E402
 
 
 def feature_names(df, col="features_raw"):

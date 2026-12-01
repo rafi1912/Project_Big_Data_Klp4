@@ -17,6 +17,10 @@ data/**
 !data/**/
 !data/**/.gitkeep
 
+# Laporan pipeline operasional (ingest/process/train): keluaran yang dibuat ulang setiap run.
+# Contoh hasil dataset sintetis untuk demo di-commit di demo/pipeline/ (dibaca scripts/seed_demo.py).
+/reports/
+
 # Trained Spark/ML model outputs
 models/**
 !models/**/

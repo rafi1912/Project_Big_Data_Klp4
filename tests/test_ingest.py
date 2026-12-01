@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-import ingest
+from pipeline import ingest
 
 KEY = "toy"
 

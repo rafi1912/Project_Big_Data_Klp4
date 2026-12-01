@@ -64,7 +64,7 @@ def test_month_label_is_indonesian():
 
 def test_level_names_match_synthesis():
     pytest.importorskip("scipy")
-    import synthesis as syn
+    from analysis import synthesis as syn
     assert {lv["code"]: lv["name_id"] for lv in syn.LEVELS} == ui.LEVEL_NAME
     assert set(ui.LEVEL_COLOR) == {lv["code"] for lv in syn.LEVELS}
     assert set(syn.ACTION.values()) <= set(ui.ACTION_NAME)
@@ -73,7 +73,7 @@ def test_level_names_match_synthesis():
 
 def test_level_actions_are_indonesian_per_code():
     pytest.importorskip("scipy")
-    import synthesis as syn
+    from analysis import synthesis as syn
     assert set(ui.LEVEL_ACTION_NAME) == {lv["code"] for lv in syn.LEVELS}       # setiap level punya terjemahan
     assert ui.level_action("2", "human review queue, ordered by score; never an automated sanction") == \
         "antrean tinjauan manusia, urut menurut skor; tidak pernah sanksi otomatis"
@@ -89,8 +89,8 @@ def test_level_rank_puts_na_last():
 
 
 def test_tiktok_tier_order_follows_the_pipeline_rule():
-    """Urutan tier = urutan return di tier() src/tiktok_pipeline.py (aturan bertingkat, paling kuat dulu)."""
-    src = (common.ROOT / "src" / "tiktok_pipeline.py").read_text(encoding="utf-8")
+    """Urutan tier = urutan return di tier() src/analysis/tiktok_pipeline.py (aturan bertingkat, paling kuat dulu)."""
+    src = (common.ROOT / "src" / "analysis" / "tiktok_pipeline.py").read_text(encoding="utf-8")
     body = src[src.index("    def tier(r):"):src.index('p["review_tier"]')]
     assert [body.index(f'"{t}"') for t in ui.TIKTOK_TIER_ORDER] == sorted(body.index(f'"{t}"')
                                                                          for t in ui.TIKTOK_TIER_ORDER)
