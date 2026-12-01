@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-01T13:26:43+00:00",
-  "title": "Design System: klp4.botradar",
+  "title": "Design System: BotRadar",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -646,7 +646,7 @@
     "donts": [
       "**Don't** mewarnai biru angka yang tidak boleh dikutip sebagai kemampuan deteksi.",
       "**Don't** menaruh teks putih di atas warna level risiko, atau menampilkan warna level tanpa nomor dan nama.",
-      "**Don't** menambah bayangan, gradien, atau animasi masuk; gerak hanya transisi bawaan Streamlit.",
+      "**Don't** menambah bayangan, gradien, atau animasi masuk. Gerak sendiri hanya riak cincin di pita beranda, dan itu berhenti bila pengguna memilih gerak dikurangi.",
       "**Don't** memuat font dari Google Fonts atau CDN; Manrope di-host sendiri.",
       "**Don't** menampilkan nama kolom snake_case atau angka berformat Inggris.",
       "**Don't** mengisi chip seksi dengan teks dekoratif atau mengulang judul (chip hanya berisi `grup · topik`), dan jangan menambah label lain di atas judul."
