@@ -7,6 +7,7 @@ jadi database lain di server yang sama tidak tersentuh.
 import importlib.util
 import os
 import re
+import sys
 
 import pytest
 
@@ -14,10 +15,12 @@ import common
 
 pytest.importorskip("streamlit")
 pytest.importorskip("scipy")
+sys.path.insert(0, str(common.ROOT / "app"))
+import ui_kit  # noqa: E402
+
 APP = str(common.ROOT / "app" / "streamlit_app.py")
 TEST_DB = "klp4_test_dashboard"
-PAGES = ["Arsitektur & Data Lake", "Kualitas Data", "EDA", "Model & Evaluasi", "Streaming (simulasi)",
-         "Antrean Review Moderator", "Level Risiko", "Perbandingan Lintas Platform"]
+PAGES = {n.title: n.file for n in ui_kit.NAV}          # judul di navigasi -> file halaman (relatif ke app/)
 
 
 def _seed_module():
@@ -52,13 +55,14 @@ def demo_db():
 
 
 def _run(page=None):
+    """Jalankan app; `page` = judul halaman di navigasi (st.navigation), dibuka lewat file halamannya."""
     import streamlit as st
     from streamlit.testing.v1 import AppTest
 
     st.cache_resource.clear()
     at = AppTest.from_file(APP, default_timeout=60).run()
     if page:
-        at.sidebar.radio[0].set_value(page).run()
+        at.switch_page(PAGES[page]).run()     # ValueError bila halaman tidak terdaftar di st.navigation
     return at
 
 
@@ -68,11 +72,16 @@ def test_demo_seed_contains_every_dashboard_collection(demo_db):
         assert demo_db[coll] > 0, coll
 
 
-def test_sidebar_lists_all_pages(demo_db):
-    assert _run().sidebar.radio[0].options == PAGES
+def test_navigation_lists_all_pages(demo_db):
+    assert list(PAGES) == ["Arsitektur & Data Lake", "Kualitas Data", "EDA", "Model & Evaluasi",
+                           "Streaming (simulasi)", "Antrean Review Moderator", "Level Risiko",
+                           "Perbandingan Lintas Platform"]
+    at = _run()
+    assert not at.exception
+    assert at.title and "Arsitektur" in at.title[0].value               # halaman default
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", list(PAGES))
 def test_every_page_renders_from_mongodb(demo_db, page):
     at = _run(page)
     assert not at.exception, [e.value for e in at.exception]
@@ -81,6 +90,24 @@ def test_every_page_renders_from_mongodb(demo_db, page):
     # database demo: banner "Mode demo" adalah elemen info pertama di setiap halaman
     assert at.info and at.info[0].value.startswith("**Mode demo**")
     assert "scripts/seed_demo.py" in at.info[0].value
+
+
+def test_dataset_selector_only_on_pipeline_pages(demo_db):
+    at = _run("Kualitas Data")
+    assert [s.value for s in at.sidebar.selectbox] == ["twitter_bot_detection"]
+    # dataset sintetis = kontrol negatif: peringatannya tampil di halaman, bukan hanya di sidebar
+    assert any(w.value.startswith("**Kontrol negatif**") for w in at.warning)
+    assert not _run("Level Risiko").sidebar.selectbox
+
+
+def test_moderator_queue_threshold_and_evidence_gate(demo_db):
+    at = _run("Antrean Review Moderator")
+    # akun demo gagal evidence gate: semuanya NA (bukan Level 0) dan pesannya tetap tampil sebagai error
+    assert at.multiselect[0].value == ["NA"]
+    assert any("gagal evidence gate" in e.value and "bukan Level 0" in e.value for e in at.error)
+    assert at.select_slider[0].value == 0.5
+    at.select_slider[0].set_value(0.9).run()
+    assert not at.exception and at.select_slider[0].value == 0.9
 
 
 def _row_total_messages(at):

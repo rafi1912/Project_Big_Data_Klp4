@@ -42,7 +42,7 @@ flowchart LR
 | Pipeline analisis | `src/*_pipeline.py`, `src/profile_tracks_utils.py`, `src/twitter_faker_check.py` | `outputs/metrics/`, `outputs/figures/`, `outputs/predictions/` | metrik & gambar tanpa identitas: ya; prediksi per akun: tidak |
 | Sintesis | `src/synthesis.py` | `data/curated/`, MongoDB, `outputs/powerbi/` | tidak (berisi baris per akun) |
 | Penyajian | `src/load_mongo.py`, `deploy/mongodb/docker-compose.yml` | koleksi MongoDB | — |
-| Dashboard | `app/streamlit_app.py`, `scripts/seed_demo.py` | — | — |
+| Dashboard | `app/streamlit_app.py`, `app/views/`, `app/ui_kit.py`, `app/dash_data.py`, `scripts/seed_demo.py` | — | — |
 
 Kedua jalur membaca file mentah yang **sama** di `data/landing/` dan menulis ke zona yang **berbeda**
 (`data/{bronze,silver,gold}/<kunci>` vs `data/curated/` + `outputs/`), sehingga tidak saling menimpa.

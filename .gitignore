@@ -40,3 +40,6 @@ outputs/logs/
 outputs/metrics/cross_platform_comparison.json
 outputs/metrics/facebook.json
 outputs/metrics/instagram.json
+
+# Tangkapan layar review desain lokal (impeccable); bukan bagian repo
+.impeccable/review/

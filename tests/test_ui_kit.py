@@ -1,0 +1,160 @@
+"""Komponen tampilan dashboard (app/ui_kit.py): format angka Indonesia, label level risiko, kontras warna,
+label kolom tabel, dan registri navigasi. Tidak butuh MongoDB."""
+import sys
+
+import pandas as pd
+import pytest
+
+import common
+
+pytest.importorskip("streamlit")
+pytest.importorskip("plotly")
+sys.path.insert(0, str(common.ROOT / "app"))
+import ui_kit as ui  # noqa: E402
+
+PAGES = ["Arsitektur & Data Lake", "Kualitas Data", "EDA", "Model & Evaluasi", "Streaming (simulasi)",
+         "Antrean Review Moderator", "Level Risiko", "Perbandingan Lintas Platform"]
+
+
+@pytest.mark.parametrize("value, expected", [
+    (37438, "37.438"), (88734.0, "88.734"), (0, "0"), (7, "7"), (1234567, "1.234.567"), (-1500, "−1.500"),
+    (None, "—"), (float("nan"), "—"), (pd.NA, "—")])
+def test_fmt_int_uses_dot_for_thousands(value, expected):
+    assert ui.fmt_int(value) == expected
+
+
+@pytest.mark.parametrize("value, digits, expected", [
+    (0.8538, 4, "0,8538"), (0.4987, 3, "0,499"), (0.5, 3, "0,500"), (4991.944, 3, "4.991,944"),
+    (-0.0065, 4, "−0,0065"), (0.8, 1, "0,8"), (None, 3, "—")])
+def test_fmt_dec_uses_comma_for_decimals(value, digits, expected):
+    assert ui.fmt_dec(value, digits) == expected
+
+
+def test_fmt_pct_scales_fractions_and_keeps_percent_values():
+    assert ui.fmt_pct(0.8538, 2) == "85,38%"
+    assert ui.fmt_pct(0.3319, 2) == "33,19%"
+    assert ui.fmt_pct(0.05) == "5,0%"
+    assert ui.fmt_pct(12.5, 1, already_percent=True) == "12,5%"
+    assert ui.fmt_pct(float("nan")) == "—"
+
+
+def test_fmt_num_drops_needless_decimals():
+    assert ui.fmt_num(1131.0) == "1.131"
+    assert ui.fmt_num(49557935.0) == "49.557.935"
+    assert ui.fmt_num(0.6234) == "0,623"
+    assert ui.fmt_num(4483.1370) == "4.483,137"
+    assert ui.fmt_num(0.5) == "0,5" and ui.fmt_num(0) == "0" and ui.fmt_num(None) == "—"
+
+
+def test_fmt_signed_marks_direction():
+    assert ui.fmt_signed(0.012) == "+0,012"
+    assert ui.fmt_signed(-0.003) == "−0,003"
+    assert ui.fmt_signed(0) == "+0,000"
+
+
+def test_fmt_datetime_and_bool():
+    assert ui.fmt_datetime(pd.Timestamp("2026-11-05 07:41:40.706")) == "2026-11-05 07:41:40"
+    assert ui.fmt_bool(True) == "ya" and ui.fmt_bool(0) == "tidak" and ui.fmt_bool(None) == "—"
+
+
+def test_month_label_is_indonesian():
+    assert ui.month_label("2020-05") == "Mei 2020"
+    assert ui.month_label("2023-12") == "Des 2023"
+
+
+def test_level_names_match_synthesis():
+    pytest.importorskip("scipy")
+    import synthesis as syn
+    assert {lv["code"]: lv["name_id"] for lv in syn.LEVELS} == ui.LEVEL_NAME
+    assert set(ui.LEVEL_COLOR) == {lv["code"] for lv in syn.LEVELS}
+    assert set(syn.ACTION.values()) <= set(ui.ACTION_NAME)
+    assert {info["role"] for info in syn.DATASET_INFO.values()} <= set(ui.ROLE)
+
+
+def test_level_actions_are_indonesian_per_code():
+    pytest.importorskip("scipy")
+    import synthesis as syn
+    assert set(ui.LEVEL_ACTION_NAME) == {lv["code"] for lv in syn.LEVELS}       # setiap level punya terjemahan
+    assert ui.level_action("2", "human review queue, ordered by score; never an automated sanction") == \
+        "antrean tinjauan manusia, urut menurut skor; tidak pernah sanksi otomatis"
+    assert ui.level_action(None) == ui.LEVEL_ACTION_NAME["NA"]                   # kosong = NA, bukan Level 0
+    assert ui.level_action("9", "raw action") == "raw action"                     # kode tak dikenal: teks asli
+
+
+def test_level_label_never_relies_on_colour_alone():
+    assert ui.level_label("2") == "2 · Indikasi kuat tingkat akun - prioritas tinjauan manusia"
+    assert ui.level_label(None) == "NA · Tidak dapat dinilai"          # kosong = NA, bukan Level 0
+    assert ui.level_label(1.0) == "1 · Indikasi lemah - pantau"
+    assert ui.level_label("0", "nama dari MongoDB") == "0 · nama dari MongoDB"
+
+
+def _luminance(hex_color):
+    rgb = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(fg, bg):
+    hi, lo = sorted((_luminance(fg), _luminance(bg)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+@pytest.mark.parametrize("code", ["0", "1", "2", "3", "4", "NA"])
+def test_level_text_meets_wcag_aa(code):
+    assert _contrast(ui.INK, ui.LEVEL_COLOR[code]) >= 4.5
+
+
+@pytest.mark.parametrize("fg, bg", [
+    (ui.PRIMARY, "#FFFFFF"), (ui.PRIMARY, ui.PANEL), (ui.MUTED, "#FFFFFF"), (ui.SUCCESS, ui.SUCCESS_BG),
+    (ui.DANGER, ui.DANGER_BG), (ui.CAUTION, ui.CAUTION_BG), (ui.MUTED, ui.HAIRLINE)])
+def test_text_colours_meet_wcag_aa(fg, bg):
+    assert _contrast(fg, bg) >= 4.5
+
+
+def test_styled_table_formats_every_column_in_indonesian():
+    """Regresi: Styler.format dipanggil sekali; panggilan kedua mengembalikan kolom lain ke 6 desimal."""
+    df = pd.DataFrame({"n_accounts": [3996, 1715], "volume_share": [0.5347, 0.2295], "level_code": ["0", "NA"],
+                       "t1": [0.3559, None]})
+    sty, config = ui.styled_table(df, {"n_accounts": ui.Col("Akun", "int"), "level_code": ui.Col("Level", "level"),
+                                       "volume_share": ui.Col("Porsi volume", "pct1"), "t1": ui.Col("Ambang t1", "dec4")})
+    out = sty.to_string()
+    assert "3.996" in out and "53,5%" in out and "0,3559" in out and "—" in out
+    assert "0 · Tidak ada indikasi" in out and "NA · Tidak dapat dinilai" in out
+    assert "0.534700" not in out and "3996" not in out
+    assert list(config) == ["n_accounts", "level_code", "volume_share", "t1"]      # urutan dari definisi kolom
+    assert sty.data["n_accounts"].tolist() == [3996, 1715]                        # nilai tetap angka (sort benar)
+
+
+def test_dimmed_rows_keep_meaningful_cell_styles():
+    df = pd.DataFrame({"nama": ["X", "Facebook"], "peran": ["Hasil utama", "Artefak · kasus peringatan"]})
+    sty, _ = ui.styled_table(df, {"nama": ui.Col("Dataset"), "peran": ui.Col("Peran")}, dim_rows=[False, True],
+                             styles={"peran": lambda v: "color: #B42318" if v.startswith("Artefak") else ""})
+    ctx = sty._compute().ctx
+    assert ("color", "#B42318") in ctx[(1, 1)]                       # peran artefak tetap merah
+    assert ("color", ui.MUTED) in ctx[(1, 0)] and not ctx.get((0, 0))   # hanya baris artefak yang diredupkan
+
+
+def test_column_labels_are_human():
+    assert ui.humanize("share_of_all_inauthentic") == "Share of all inauthentic"
+    assert ui.humanize("tweet_words__i") == "Tweet words i"
+    _, config = ui.styled_table(pd.DataFrame({"rf_p_inauthentic": [0.9]}),
+                                {"rf_p_inauthentic": ui.Col("Skor model", "dec3")})
+    assert config["rf_p_inauthentic"]["label"] == "Skor model"
+
+
+def test_navigation_registry_lists_all_pages_in_groups():
+    assert [n.title for n in ui.NAV] == PAGES
+    assert [n.group for n in ui.NAV] == ["Sistem"] + [ui.PIPELINE_GROUP] * 4 + ["Moderasi & sintesis"] * 3
+    assert len({n.url_path for n in ui.NAV}) == len(ui.NAV)
+    for n in ui.NAV:
+        assert (ui.APP_DIR / n.file).is_file(), n.file
+        assert n.icon.startswith(":material/")
+
+
+def test_brand_assets_are_vendored():
+    """Font Manrope dan logo di-host sendiri (tanpa Google Fonts), lengkap dengan lisensi OFL."""
+    for f in ("Manrope-Variable.woff2", "Manrope-OFL.txt", "botradar-logo.svg", "botradar-mark.svg"):
+        assert (ui.STATIC / f).is_file(), f
+    assert "SIL Open Font License" in (ui.STATIC / "Manrope-OFL.txt").read_text(encoding="utf-8")
+    config = (common.ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    assert "fonts.googleapis" not in config and "app/static/Manrope-Variable.woff2" in config

@@ -154,9 +154,17 @@ data jaringan yang tidak ada di dataset mana pun, sehingga tidak pernah diberika
 level tertinggi berarti antrean tinjauan manusia.
 
 ## Dashboard (Streamlit, hanya membaca MongoDB)
-`streamlit run app/streamlit_app.py` membuka 8 halaman. **Semua halaman membaca MongoDB saja**; bila
-MongoDB tidak terjangkau, dashboard menampilkan perintah untuk menyalakannya lalu berhenti (tidak ada
-cadangan berupa file).
+`streamlit run app/streamlit_app.py` (dari root repo, supaya tema `.streamlit/config.toml` terbaca) membuka
+8 halaman. **Semua halaman membaca MongoDB saja**; bila MongoDB tidak terjangkau, dashboard menampilkan perintah
+untuk menyalakannya lalu berhenti (tidak ada cadangan berupa file).
+
+Navigasi sidebar dikelompokkan: **Sistem** (Arsitektur & Data Lake), **Pipeline per dataset** (Kualitas Data,
+EDA, Model & Evaluasi, Streaming; pemilih dataset hanya muncul di sini) dan **Moderasi & sintesis** (Antrean
+Review Moderator, Level Risiko, Perbandingan Lintas Platform). Kerangka, banner demo, dan navigasi ada di
+`app/streamlit_app.py`; isi setiap halaman di `app/views/`; komponen tampilan dan format angka Indonesia (koma
+desimal, titik ribuan) di `app/ui_kit.py`. Tampilannya mengikuti pitch deck kelompok (lihat
+[DESIGN.md](DESIGN.md)); font Manrope di-host sendiri di `app/static/` (lisensi OFL), jadi dashboard tidak
+memanggil layanan luar.
 
 | Halaman | Koleksi MongoDB | Diisi oleh |
 |---|---|---|
@@ -189,7 +197,7 @@ data demo, bukan sistem lengkap. `src/load_mongo.py` (langkah terakhir `run_all.
 Tangkapan layar di bawah diambil dalam **mode demo** (database diisi `python scripts/seed_demo.py`), **bukan**
 dari run lengkap: setiap halaman diawali banner "Mode demo", data per akun hanya berasal dari dataset sintetis
 `twitter_bot_detection`, dan halaman Level Risiko serta Perbandingan Lintas Platform memakai agregat hasil
-analisis tanpa identitas akun. Diambil dengan Chrome headless, lebar 1440 px, tema terang.
+analisis tanpa identitas akun. Diambil dengan Chromium headless, lebar 1440 px, tema terang.
 
 **Antrean Review Moderator** — akun demo sintetis; model gagal *evidence gate*, jadi semuanya *Tidak dapat dinilai*:
 
