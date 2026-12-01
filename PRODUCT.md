@@ -33,8 +33,7 @@ Dataset Twitter sintetis (Faker) adalah kontrol negatif. Level risiko adalah ant
 
 ## Operating Context
 
-- Live di `streamlit.aldio.dev` di balik Cloudflare Access (login email IPB), service systemd, MongoDB
-  dibaca sebagai user read-only.
+- Live di `streamlit.aldio.dev` sebagai service systemd; MongoDB dibaca sebagai user read-only.
 - Mode demo (`scripts/seed_demo.py`) mengisi MongoDB dengan data sintetis dan agregat tanpa identitas akun.
   Tangkapan layar yang masuk repo selalu diambil dari mode demo.
 - Dashboard dan pitch deck Figma kelompok harus terbaca sebagai satu produk.
