@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T13:26:43+00:00",
+  "title": "Design System: klp4.botradar",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Biru Deck",
+        "canonical": "#1E5BD8",
+        "oklch": "oklch(51.3% 0.202 262.3)",
+        "tonalRamp": [
+          "#000233",
+          "#001A60",
+          "#093691",
+          "#1B53C5",
+          "#3C78F1",
+          "#6CA2FF",
+          "#9DCAFF",
+          "#CCEFFF"
+        ]
+      },
+      "chart-blue-soft": {
+        "role": "primary",
+        "displayName": "Biru Lembut Grafik",
+        "canonical": "#8EADF0",
+        "oklch": "oklch(75.0% 0.103 264.9)",
+        "tonalRamp": [
+          "#030921",
+          "#142244",
+          "#2A3E6B",
+          "#425B95",
+          "#627FBD",
+          "#8BA4DA",
+          "#B5CBF8",
+          "#DEEFFF"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#16181D",
+        "oklch": "oklch(20.9% 0.010 268.2)",
+        "tonalRamp": [
+          "#090B0F",
+          "#222429",
+          "#3D4045",
+          "#5B5D64",
+          "#7D8087",
+          "#A2A4AB",
+          "#C7CAD1",
+          "#ECEEF5"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Abu Redaksi",
+        "canonical": "#5C6066",
+        "oklch": "oklch(48.8% 0.011 258.4)",
+        "tonalRamp": [
+          "#090B0F",
+          "#212429",
+          "#3C4046",
+          "#5A5E64",
+          "#7C8087",
+          "#A0A5AB",
+          "#C6CBD2",
+          "#EAEFF5"
+        ]
+      },
+      "slate-neutral": {
+        "role": "neutral",
+        "displayName": "Batu",
+        "canonical": "#A9AFBA",
+        "oklch": "oklch(75.3% 0.017 262.7)",
+        "tonalRamp": [
+          "#080B11",
+          "#20242C",
+          "#3B4049",
+          "#585E68",
+          "#7B808B",
+          "#9FA5B0",
+          "#C5CBD5",
+          "#EAEFF7"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Garis",
+        "canonical": "#D9DCE2",
+        "oklch": "oklch(89.4% 0.009 264.5)",
+        "tonalRamp": [
+          "#090B0F",
+          "#222428",
+          "#3D4045",
+          "#5B5E63",
+          "#7D8086",
+          "#A2A5AA",
+          "#C8CAD0",
+          "#EBEEF5"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Garis Rambut",
+        "canonical": "#F1F3F6",
+        "oklch": "oklch(96.3% 0.005 258.3)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232426",
+          "#3E4042",
+          "#5C5E60",
+          "#7E8083",
+          "#A3A5A7",
+          "#C9CBCD",
+          "#EDEFF2"
+        ]
+      },
+      "table-rule": {
+        "role": "neutral",
+        "displayName": "Garis Tabel",
+        "canonical": "#E6E8EC",
+        "oklch": "oklch(93.1% 0.006 264.5)",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#232427",
+          "#3E4043",
+          "#5C5E61",
+          "#7E8084",
+          "#A3A5A8",
+          "#C8CACE",
+          "#ECEEF2"
+        ]
+      },
+      "panel-blue": {
+        "role": "neutral",
+        "displayName": "Panel Biru",
+        "canonical": "#EEF3FD",
+        "oklch": "oklch(96.3% 0.014 264.5)",
+        "tonalRamp": [
+          "#090B10",
+          "#21242B",
+          "#3C4048",
+          "#595E66",
+          "#7C8089",
+          "#A0A5AE",
+          "#C6CBD4",
+          "#EBEFF7"
+        ]
+      },
+      "sidebar-wash": {
+        "role": "neutral",
+        "displayName": "Sapuan Sidebar",
+        "canonical": "#F6F8FC",
+        "oklch": "oklch(97.9% 0.006 264.5)",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#232427",
+          "#3E4043",
+          "#5C5E61",
+          "#7E8084",
+          "#A3A5A8",
+          "#C9CACE",
+          "#ECEEF2"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Kertas",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ]
+      },
+      "selection-blue": {
+        "role": "neutral",
+        "displayName": "Seleksi",
+        "canonical": "#CBD9F7",
+        "oklch": "oklch(88.4% 0.044 265.6)",
+        "tonalRamp": [
+          "#060B16",
+          "#1D2434",
+          "#363F54",
+          "#525D77",
+          "#74809B",
+          "#99A5BE",
+          "#C1CBE0",
+          "#E6EFFF"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Hijau Lolos",
+        "canonical": "#17602B",
+        "oklch": "oklch(43.2% 0.110 148.4)",
+        "tonalRamp": [
+          "#001101",
+          "#022D0E",
+          "#164C23",
+          "#2C6D3A",
+          "#4F925B",
+          "#7DB485",
+          "#ABD8B1",
+          "#D6F9DA"
+        ]
+      },
+      "success-bg": {
+        "role": "semantic",
+        "displayName": "Latar Hijau Lolos",
+        "canonical": "#E8F3EA",
+        "oklch": "oklch(95.3% 0.017 151.1)",
+        "tonalRamp": [
+          "#070D09",
+          "#1F2620",
+          "#3A423B",
+          "#576059",
+          "#79837B",
+          "#9DA89F",
+          "#C4CDC6",
+          "#E9F1EA"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Merah Artefak",
+        "canonical": "#B42318",
+        "oklch": "oklch(50.0% 0.182 29.5)",
+        "tonalRamp": [
+          "#260000",
+          "#4E0000",
+          "#7A0C06",
+          "#A8241A",
+          "#D44C3C",
+          "#F27E6E",
+          "#FFAE9E",
+          "#FFD9CC"
+        ]
+      },
+      "danger-bg": {
+        "role": "semantic",
+        "displayName": "Latar Merah Artefak",
+        "canonical": "#FDECEA",
+        "oklch": "oklch(95.6% 0.019 25.6)",
+        "tonalRamp": [
+          "#100908",
+          "#2C2120",
+          "#493C3B",
+          "#685A58",
+          "#8B7C7A",
+          "#B0A09F",
+          "#D5C7C5",
+          "#F8EBEA"
+        ]
+      },
+      "caution-text": {
+        "role": "semantic",
+        "displayName": "Kuning Waspada",
+        "canonical": "#7A4D00",
+        "oklch": "oklch(46.0% 0.099 71.2)",
+        "tonalRamp": [
+          "#180600",
+          "#371D00",
+          "#5A3700",
+          "#7F5313",
+          "#A47639",
+          "#C59C6B",
+          "#E6C49D",
+          "#FFEACB"
+        ]
+      },
+      "caution-bg": {
+        "role": "semantic",
+        "displayName": "Latar Kuning Waspada",
+        "canonical": "#FDF3DC",
+        "oklch": "oklch(96.6% 0.032 87.3)",
+        "tonalRamp": [
+          "#0F0B03",
+          "#292316",
+          "#463F2E",
+          "#655D49",
+          "#887F6B",
+          "#ACA490",
+          "#D1CAB9",
+          "#F4EEE0"
+        ]
+      },
+      "orange-text": {
+        "role": "semantic",
+        "displayName": "Oranye",
+        "canonical": "#8F3F0A",
+        "oklch": "oklch(46.7% 0.123 47.2)",
+        "tonalRamp": [
+          "#1E0100",
+          "#411400",
+          "#682C05",
+          "#914519",
+          "#B9673C",
+          "#D8916E",
+          "#F7BB9E",
+          "#FFE3CC"
+        ]
+      },
+      "orange-bg": {
+        "role": "semantic",
+        "displayName": "Latar Oranye",
+        "canonical": "#FCEADF",
+        "oklch": "oklch(94.8% 0.025 53.7)",
+        "tonalRamp": [
+          "#110905",
+          "#2C221B",
+          "#4A3D34",
+          "#695A51",
+          "#8D7D73",
+          "#B1A197",
+          "#D5C7BF",
+          "#F8ECE5"
+        ]
+      },
+      "level-0": {
+        "role": "risk-level",
+        "displayName": "L0 · Tidak ada indikasi",
+        "canonical": "#2E9E5B",
+        "oklch": "oklch(62.1% 0.141 152.7)",
+        "tonalRamp": [
+          "#001200",
+          "#002F0B",
+          "#004F20",
+          "#007236",
+          "#2B9757",
+          "#69B982",
+          "#9DDCAE",
+          "#CCFDD9"
+        ]
+      },
+      "level-1": {
+        "role": "risk-level",
+        "displayName": "L1 · Indikasi lemah",
+        "canonical": "#E9B949",
+        "oklch": "oklch(80.9% 0.138 85.2)",
+        "tonalRamp": [
+          "#180700",
+          "#371E00",
+          "#593900",
+          "#7E5500",
+          "#A47800",
+          "#C49F4C",
+          "#E5C787",
+          "#FFECBB"
+        ]
+      },
+      "level-2": {
+        "role": "risk-level",
+        "displayName": "L2 · Indikasi kuat tingkat akun",
+        "canonical": "#E8772E",
+        "oklch": "oklch(68.8% 0.162 49.3)",
+        "tonalRamp": [
+          "#220000",
+          "#480A00",
+          "#712200",
+          "#9D3A00",
+          "#C75D0C",
+          "#E58A57",
+          "#FFB78E",
+          "#FFE0C0"
+        ]
+      },
+      "level-3": {
+        "role": "risk-level",
+        "displayName": "L3 · Dugaan koordinasi",
+        "canonical": "#EDABAB",
+        "oklch": "oklch(80.3% 0.078 18.9)",
+        "tonalRamp": [
+          "#190405",
+          "#39191A",
+          "#5D3132",
+          "#834B4D",
+          "#AA6D6E",
+          "#CA9595",
+          "#EBBEBD",
+          "#FFE4E4"
+        ]
+      },
+      "level-4": {
+        "role": "risk-level",
+        "displayName": "L4 · Amplifikasi terkoordinasi",
+        "canonical": "#D29999",
+        "oklch": "oklch(73.7% 0.069 18.8)",
+        "tonalRamp": [
+          "#180506",
+          "#371A1B",
+          "#5A3334",
+          "#7F4E4F",
+          "#A57070",
+          "#C69796",
+          "#E8BFBF",
+          "#FFE5E5"
+        ]
+      },
+      "level-na": {
+        "role": "risk-level",
+        "displayName": "NA · Tidak dapat dinilai",
+        "canonical": "#A9AFBA",
+        "oklch": "oklch(75.3% 0.017 262.7)",
+        "tonalRamp": [
+          "#080B11",
+          "#20242C",
+          "#3B4049",
+          "#585E68",
+          "#7B808B",
+          "#9FA5B0",
+          "#C5CBD5",
+          "#EAEFF7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Judul halaman h1 (st.title), satu frasa biru."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Subjudul seksi (st.subheader)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3; jarang."
+      },
+      "kpi-value": {
+        "displayName": "KPI Value",
+        "purpose": "Nilai kartu KPI; 1.6rem di bawah 640px."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Satu kalimat klaim di bawah garis biru, maks 75ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraf, callout, sel tabel."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Meta baris daftar, fakta, kutipan verdict."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badge, keterangan KPI, cakram peringkat."
+      },
+      "label-caps": {
+        "displayName": "Label Caps",
+        "purpose": "Hanya pill sumber MongoDB."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Manrope",
+        "source": "app/static/Manrope-Variable.woff2",
+        "weight": "200 800",
+        "license": "OFL",
+        "hosting": "self-hosted via Streamlit static serving"
+      }
+    ],
+    "shadows": [],
+    "motion": [
+      {
+        "name": "streamlit-default",
+        "value": "bawaan Streamlit",
+        "purpose": "Hanya transisi bawaan Streamlit; tidak ada animasi masuk."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "640px",
+        "purpose": "KPI value 1.6rem; baris daftar membungkus, sisi kanan turun dengan inden 3.25rem."
+      }
+    ],
+    "chartTemplate": {
+      "font": "Manrope 13px #16181D",
+      "colorway": [
+        "#1E5BD8",
+        "#8EADF0",
+        "#A9AFBA",
+        "#5C6066",
+        "#E9B949"
+      ],
+      "grid": "#F1F3F6",
+      "axisLine": "#D9DCE2",
+      "tick": "#5C6066 12px",
+      "separators": ",.",
+      "legend": "horizontal, kiri",
+      "background": "#FFFFFF"
+    },
+    "numberFormat": {
+      "decimal": ",",
+      "thousands": ".",
+      "minus": "U+2212",
+      "examples": [
+        "37.438",
+        "0,854",
+        "85,4%",
+        "−0,003"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Kartu KPI",
+      "kind": "card",
+      "refersTo": "kpi-card",
+      "description": "Angka tepercaya: nilai biru, ubin ikon Material di panel biru.",
+      "html": "<div class=\"ds-kpi\"><div class=\"ds-kpi__icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg></div><div class=\"ds-kpi__value\">89,0%</div><div class=\"ds-kpi__label\">precision Level 2 di X</div><div class=\"ds-kpi__cap\">IK 95%: 87,5%–90,4%</div></div>",
+      "css": ".ds-kpi { font-family: Manrope, sans-serif; border: 1px solid #D9DCE2; border-radius: 12px; padding: 1rem 1.125rem 1.05rem; background: #FFFFFF; display: flex; flex-direction: column; max-width: 14rem; } .ds-kpi__icon { width: 2.25rem; height: 2.25rem; border-radius: 8px; background: #EEF3FD; color: #1E5BD8; display: flex; align-items: center; justify-content: center; margin-bottom: .9rem; } .ds-kpi__value { font-size: 2rem; line-height: 1.1; font-weight: 800; color: #1E5BD8; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .ds-kpi__label { margin-top: .4rem; font-weight: 700; color: #16181D; font-size: .9375rem; line-height: 1.35; } .ds-kpi__cap { margin-top: .3rem; color: #5C6066; font-size: .8125rem; line-height: 1.4; }"
+    },
+    {
+      "name": "Kartu KPI aksen",
+      "kind": "card",
+      "refersTo": "kpi-card-accent",
+      "description": "Satu per baris: angka yang dikutip, bingkai biru 1,5px.",
+      "html": "<div class=\"ds-kpi-accent\"><div class=\"ds-kpi-accent__value\">85,38%</div><div class=\"ds-kpi-accent__label\">akurasi Random Forest di X</div><div class=\"ds-kpi-accent__cap\">baseline mayoritas 66,64%</div></div>",
+      "css": ".ds-kpi-accent { font-family: Manrope, sans-serif; border: 1.5px solid #1E5BD8; border-radius: 12px; padding: 1rem 1.125rem 1.05rem; background: #FFFFFF; max-width: 14rem; } .ds-kpi-accent__value { font-size: 2rem; line-height: 1.1; font-weight: 800; color: #1E5BD8; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .ds-kpi-accent__label { margin-top: .4rem; font-weight: 700; color: #16181D; font-size: .9375rem; } .ds-kpi-accent__cap { margin-top: .3rem; color: #5C6066; font-size: .8125rem; }"
+    },
+    {
+      "name": "Kartu KPI muted",
+      "kind": "card",
+      "refersTo": "kpi-card-muted",
+      "description": "Hasil yang dibatasi (LEMAH/WASPADA, gate gagal, sampel kecil, pembanding): nilai tinta.",
+      "html": "<div class=\"ds-kpi-muted\"><div class=\"ds-kpi-muted__value\">0,500</div><div class=\"ds-kpi-muted__label\">base rate (acak)</div><div class=\"ds-kpi-muted__cap\">precision bila akun dipilih acak</div></div>",
+      "css": ".ds-kpi-muted { font-family: Manrope, sans-serif; border: 1px solid #D9DCE2; border-radius: 12px; padding: 1rem 1.125rem 1.05rem; background: #FFFFFF; max-width: 14rem; } .ds-kpi-muted__value { font-size: 2rem; line-height: 1.1; font-weight: 800; color: #16181D; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .ds-kpi-muted__label { margin-top: .4rem; font-weight: 700; color: #16181D; font-size: .9375rem; } .ds-kpi-muted__cap { margin-top: .3rem; color: #5C6066; font-size: .8125rem; }"
+    },
+    {
+      "name": "Badge peran dataset",
+      "kind": "chip",
+      "refersTo": "badge-caution-artefact",
+      "description": "Peran dataset selalu berlabel; Facebook selalu merah.",
+      "html": "<span class=\"ds-badge ds-badge--blue\">Hasil utama</span> <span class=\"ds-badge ds-badge--red\">Artefak · kasus peringatan</span> <span class=\"ds-badge ds-badge--yellow\">Kontrol negatif</span> <span class=\"ds-badge ds-badge--gray\">Sampel kecil pendukung</span>",
+      "css": ".ds-badge { font-family: Manrope, sans-serif; display: inline-flex; align-items: center; padding: .15rem .6rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; line-height: 1.4; } .ds-badge--blue { color: #1E5BD8; background: #EEF3FD; } .ds-badge--red { color: #B42318; background: #FDECEA; } .ds-badge--yellow { color: #7A4D00; background: #FDF3DC; } .ds-badge--gray { color: #5C6066; background: #F1F3F6; }"
+    },
+    {
+      "name": "Pill sumber MongoDB",
+      "kind": "chip",
+      "refersTo": "source-pill",
+      "description": "Provenans halaman: koleksi MongoDB yang dibaca.",
+      "html": "<span class=\"ds-src\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5\"/><path d=\"M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/></svg>MongoDB · <code>risk_level_definitions</code></span>",
+      "css": ".ds-src { font-family: Manrope, sans-serif; display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .75rem; border: 1px solid #D9DCE2; border-radius: 999px; color: #5C6066; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; } .ds-src code { text-transform: none; letter-spacing: 0; font-size: .75rem; color: #16181D; background: none; padding: 0; }"
+    },
+    {
+      "name": "Tangga level risiko",
+      "kind": "custom",
+      "refersTo": "level-square",
+      "description": "Daftar bergaris; warna level selalu dengan nomor + nama, teks tinta; baris fokus di panel biru, baris tak tercapai redup.",
+      "html": "<ul class=\"ds-ladder\"><li class=\"ds-ladder__row\"><span class=\"ds-lvl\" style=\"background:#2E9E5B\">0</span><div><div class=\"ds-ladder__title\">Tidak ada indikasi</div><div class=\"ds-ladder__meta\">Tindakan: <strong>tidak diantrekan</strong></div></div></li><li class=\"ds-ladder__row ds-ladder__row--focus\"><span class=\"ds-lvl\" style=\"background:#E8772E\">2</span><div><div class=\"ds-ladder__title\">Indikasi kuat tingkat akun - prioritas tinjauan manusia</div><div class=\"ds-ladder__meta\">Tindakan: <strong>tinjauan manusia, tanpa sanksi otomatis</strong></div></div></li><li class=\"ds-ladder__row ds-ladder__row--dim\"><span class=\"ds-lvl\" style=\"background:#EDABAB\">3</span><div><div class=\"ds-ladder__title\">Dugaan koordinasi antar-akun</div><div class=\"ds-ladder__meta\">belum dapat dicapai</div></div></li></ul>",
+      "css": ".ds-ladder { font-family: Manrope, sans-serif; list-style: none; margin: 0; padding: 0; border: 1px solid #D9DCE2; border-radius: 12px; overflow: hidden; max-width: 40rem; } .ds-ladder__row { display: flex; gap: 1rem; align-items: flex-start; padding: .9rem 1.1rem; border-top: 1px solid #F1F3F6; } .ds-ladder__row:first-child { border-top: none; } .ds-ladder__row--focus { background: #EEF3FD; } .ds-ladder__row--dim .ds-ladder__title { color: #5C6066; } .ds-lvl { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #16181D; font-size: .9375rem; font-variant-numeric: tabular-nums; } .ds-ladder__title { font-weight: 700; color: #16181D; line-height: 1.4; } .ds-ladder__meta { color: #5C6066; font-size: .875rem; line-height: 1.5; margin-top: .15rem; } .ds-ladder__meta strong { color: #16181D; font-weight: 600; }"
+    },
+    {
+      "name": "Daftar bobot bukti",
+      "kind": "custom",
+      "refersTo": "rank-disc",
+      "description": "Urutan dataset menurut bobot bukti; artefak redup dengan cakram batu dan badge merah.",
+      "html": "<ol class=\"ds-rank-list\"><li class=\"ds-rank-row\"><span class=\"ds-rank\">1</span><div class=\"ds-rank-row__body\"><div class=\"ds-rank-row__title\">X (Twitter Human-Bots)</div><div class=\"ds-rank-row__facts\">X / Twitter <b>37.438</b> baris</div></div><span class=\"ds-rb ds-rb--blue\">Hasil utama</span></li><li class=\"ds-rank-row ds-rank-row--dim\"><span class=\"ds-rank ds-rank--dim\">3</span><div class=\"ds-rank-row__body\"><div class=\"ds-rank-row__title\">Facebook</div><div class=\"ds-rank-row__facts\">Facebook <b>600</b> baris</div></div><span class=\"ds-rb ds-rb--red\">Artefak · kasus peringatan</span></li></ol>",
+      "css": ".ds-rank-list { font-family: Manrope, sans-serif; list-style: none; margin: 0; padding: 0; border: 1px solid #D9DCE2; border-radius: 12px; overflow: hidden; max-width: 40rem; } .ds-rank-row { display: flex; gap: 1rem; align-items: flex-start; padding: .9rem 1.1rem; border-top: 1px solid #F1F3F6; } .ds-rank-row:first-child { border-top: none; } .ds-rank-row__body { flex: 1; min-width: 0; } .ds-rank-row__title { font-weight: 700; color: #16181D; } .ds-rank-row--dim .ds-rank-row__title { color: #5C6066; } .ds-rank-row__facts { margin-top: .35rem; font-size: .875rem; color: #5C6066; } .ds-rank-row__facts b { color: #16181D; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-rank { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: #1E5BD8; color: #FFFFFF; font-weight: 700; font-size: .8125rem; display: flex; align-items: center; justify-content: center; margin-top: .1rem; } .ds-rank--dim { background: #A9AFBA; color: #16181D; } .ds-rb { display: inline-flex; padding: .15rem .6rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; } .ds-rb--blue { color: #1E5BD8; background: #EEF3FD; } .ds-rb--red { color: #B42318; background: #FDECEA; }"
+    },
+    {
+      "name": "Bilah judul grafik",
+      "kind": "custom",
+      "refersTo": "chart-header-bar",
+      "description": "Judul grafik di luar Plotly: panel biru, judul biru, subjudul abu sebaris.",
+      "html": "<div class=\"ds-charthead\"><b>Jumlah akun per level (cross-fitted)</b><span>panjang batang = porsi akun dalam dataset · angka = jumlah akun</span></div>",
+      "css": ".ds-charthead { font-family: Manrope, sans-serif; background: #EEF3FD; border-radius: 8px; padding: .5rem .875rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; max-width: 40rem; } .ds-charthead b { color: #1E5BD8; font-weight: 700; font-size: .9375rem; line-height: 1.4; } .ds-charthead span { color: #5C6066; font-size: .8125rem; line-height: 1.4; }"
+    },
+    {
+      "name": "Callout insight",
+      "kind": "custom",
+      "refersTo": "callout-insight",
+      "description": "st.info bertema: panel biru, teks tinta, ikon dan satu frasa kunci biru.",
+      "html": "<div class=\"ds-insight\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1E5BD8\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z\"/></svg><p>Level 3 dan 4 <b class=\"ds-insight__key\">tidak pernah diberikan</b>. NA = tidak dapat dinilai, <b>bukan Level 0</b>.</p></div>",
+      "css": ".ds-insight { font-family: Manrope, sans-serif; display: flex; gap: .6rem; align-items: flex-start; background: #EEF3FD; color: #16181D; border-radius: 10px; padding: 1rem; max-width: 40rem; } .ds-insight p { margin: 0; line-height: 1.6; } .ds-insight__key { color: #1E5BD8; }"
+    },
+    {
+      "name": "Kepala halaman",
+      "kind": "custom",
+      "refersTo": "source-pill",
+      "description": "Chip seksi `grup · topik` (pola deck yang dipin brief), h1 dengan satu frasa biru, garis biru 2px, subjudul satu kalimat.",
+      "html": "<header class=\"ds-head\"><h1>Level risiko <span>0–4</span></h1><div class=\"ds-head__sub\"><p>Nama level menggambarkan <strong>kekuatan bukti dan tindakan yang pantas</strong>, bukan vonis tentang pemilik akun.</p></div></header>",
+      "css": ".ds-head { font-family: Manrope, sans-serif; max-width: 48rem; } .ds-head h1 { font-size: 2.25rem; font-weight: 700; color: #16181D; margin: 0 0 .75rem; } .ds-head h1 span { color: #1E5BD8; } .ds-head__sub { border-top: 2px solid #1E5BD8; padding-top: .75rem; } .ds-head__sub p { margin: 0; color: #5C6066; font-size: 1rem; line-height: 1.55; max-width: 75ch; } .ds-head__sub strong { color: #16181D; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Pitch Deck yang Bisa Dioperasikan",
+    "overview": "Dunia visual dashboard ini dipin dari pitch deck Figma kelompok: kertas putih, tinta hampir hitam, satu biru kerja, Manrope di semua teks. Setiap halaman dibaca seperti satu slide: judul berisi satu frasa biru, garis biru tipis, satu kalimat klaim, baris kartu KPI, lalu bukti (callout vonis, grafik bertema sama, tabel berlabel manusia). Kepadatan sedang: cukup lega untuk proyektor, cukup rapat untuk moderator yang memindai antrean.\n\nWarna dipakai sebagai arti, bukan hiasan. Biru berarti \"angka ini boleh dipercaya\" atau \"ini frasa kuncinya\"; tinta berarti \"lihat, tapi jangan dikutip sebagai kemampuan\"; merah berarti artefak atau gagal; warna level risiko hanya muncul berdampingan dengan nomor dan nama levelnya. Sistem ini datar: kedalaman datang dari garis 1px, panel biru muda, dan baris redup, tidak ada bayangan.\n\nSemua angka berformat Indonesia (koma desimal, titik ribuan, tanda minus tipografis U+2212) dan memakai angka tabular di KPI dan tabel. Teks antarmuka berbahasa Indonesia.",
+    "keyCharacteristics": [
+      "Putih + tinta `ink` + satu biru `primary`; panel `panel-blue` untuk bidang informasi.",
+      "Manrope variabel (200–800) di-host sendiri; tidak ada font lain kecuali mono bawaan Streamlit untuk `kode`.",
+      "Datar: garis `border`/`hairline`, tanpa bayangan.",
+      "Biru = hasil tepercaya; tinta = hasil yang dibatasi; merah = artefak/kegagalan.",
+      "Tangga level risiko L0–L4/NA dengan warna dari slide 12 deck, teks selalu tinta."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Means Trusted Rule",
+        "body": "Nilai KPI biru hanya untuk hasil yang boleh dikutip. Di bawah vonis LEMAH/WASPADA, evidence gate yang gagal, atau sampel kecil/kontrol negatif, kartu memakai nada tinta (`muted` tone). Satu kartu aksen (bingkai biru 1,5px) per baris, untuk angka yang dikutip.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Color Alone Rule",
+        "body": "Warna level tidak pernah tampil tanpa nomor dan nama level (`2 · Indikasi kuat …`); peran dataset tidak pernah tampil tanpa labelnya. Teks di atas warna level selalu `ink`, tidak pernah putih (putih di L0 hanya 3,4:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Artefact Stays Red Rule",
+        "body": "Dataset berperan `cautionary_artefact` (Facebook) selalu memakai badge merah, baris redup (`hairline` + `muted`), dan cakram peringkat batu, sementara sel peran merahnya tetap berwarna. Akurasinya tidak pernah tampil biru.",
+        "section": "colors"
+      },
+      {
+        "name": "The Indonesian Numerals Rule",
+        "body": "Setiap angka melewati formatter `fmt_*`: `37.438`, `0,854`, `85,4%`, `−0,003`. Plotly memakai `separators=\",.\"`. Tidak ada angka mentah pandas di layar.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Blue Phrase Rule",
+        "body": "Judul h1 membawa tepat satu frasa biru; callout boleh menebalkan satu frasa biru kunci.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Deck Rule",
+        "body": "Permukaan tidak pernah terangkat. Penekanan = bingkai biru 1,5px atau panel biru, bukan bayangan.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** memakai `ui.page_header`, `ui.kpi_row`, `ui.chart`, dan `ui.table` untuk setiap halaman baru, supaya urutan judul → klaim → KPI → bukti tetap sama.",
+      "**Do** menurunkan nada KPI ke `muted` (tinta) setiap kali hasilnya dibatasi vonis LEMAH/WASPADA, evidence gate gagal, dan untuk angka pembanding atau dataset pendukung di samping hasil utama.",
+      "**Do** menampilkan warna level hanya bersama `level_label()` (`nomor · nama`), dengan teks `ink`.",
+      "**Do** memperlakukan Facebook (`cautionary_artefact`) dengan badge merah, baris redup, dan cakram peringkat batu di setiap tabel/daftar.",
+      "**Do** memformat setiap angka dengan `fmt_*` (koma desimal, titik ribuan, minus U+2212) dan angka tabular.",
+      "**Do** memakai ikon Material (font bawaan Streamlit) di KPI, callout, dan navigasi; tanpa jaringan eksternal."
+    ],
+    "donts": [
+      "**Don't** mewarnai biru angka yang tidak boleh dikutip sebagai kemampuan deteksi.",
+      "**Don't** menaruh teks putih di atas warna level risiko, atau menampilkan warna level tanpa nomor dan nama.",
+      "**Don't** menambah bayangan, gradien, atau animasi masuk; gerak hanya transisi bawaan Streamlit.",
+      "**Don't** memuat font dari Google Fonts atau CDN; Manrope di-host sendiri.",
+      "**Don't** menampilkan nama kolom snake_case atau angka berformat Inggris.",
+      "**Don't** mengisi chip seksi dengan teks dekoratif atau mengulang judul (chip hanya berisi `grup · topik`), dan jangan menambah label lain di atas judul."
+    ]
+  }
+}
