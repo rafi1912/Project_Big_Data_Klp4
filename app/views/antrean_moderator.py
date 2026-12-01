@@ -7,7 +7,7 @@ import ui_kit as ui
 db = dd.connect()
 ui.page_header("Moderasi · Antrean", "Antrean review :blue[moderator]",
                "Akun diurutkan menurut skor model (atau level dan tier indikator bila tidak ada skor) supaya "
-               "moderator tahu **akun mana yang ditinjau lebih dulu**.", source="account_scores")
+               "moderator tahu **akun mana yang ditinjau lebih dulu**.", source="account_scores", art="spot-human-in-loop")
 ui.caution("Skor dan level adalah **sinyal bantu** untuk memprioritaskan pemeriksaan manusia — bukan dasar "
            "tunggal untuk menghapus atau menghukum akun. Tidak ada aksi otomatis.")
 sets = sorted(db["account_scores"].distinct("dataset"))

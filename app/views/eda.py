@@ -14,7 +14,7 @@ ds, cfg, role = dd.current_dataset()
 dq = dd.one("pipeline_dq", {"dataset": ds})
 ui.page_header("Pipeline · EDA", f"Eksplorasi data · :blue[{ui.pipeline_name(ds)}]",
                "Sebaran setiap fitur menurut kelas, korelasinya dengan label, dan jumlah rekaman per bulan.",
-               source="pipeline_eda_sample", role=role)
+               source="pipeline_eda_sample", art="spot-goal-features", role=role)
 ui.dataset_caution(role, cfg.get("note"))
 
 sample = dd.find("pipeline_eda_sample", {"dataset": ds})

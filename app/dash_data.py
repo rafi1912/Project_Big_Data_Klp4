@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 import common
+import ui_kit as ui
 from pipeline.load_mongo import DEMO_MARKER_ID, META_COLLECTION
 
 START_CMD = "docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d"
@@ -41,6 +42,7 @@ def one(coll, query):
 def need(ok: bool, msg: str):
     """Keadaan kosong: jelaskan langkah yang mengisi data, lalu hentikan halaman."""
     if not ok:
+        ui.state_art("spot-goal-pipeline")
         st.info(msg, icon=":material/inbox:")
         st.stop()
 

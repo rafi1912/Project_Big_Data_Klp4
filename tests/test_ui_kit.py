@@ -196,6 +196,34 @@ def test_tab_title_is_botradar():
     assert ui.tab_title("Level Risiko") == "Level Risiko · BotRadar"
 
 
+def test_every_used_illustration_is_vendored():
+    """Ilustrasi yang dirujuk kode (header halaman, pita beranda, keadaan kosong, peran dataset) ada di app/static."""
+    import re
+
+    used = set(ui.ROLE_ART.values()) | {"hero-network", "spot-goal-pipeline", "radar-corner"}
+    for page in (ui.APP_DIR / "views").glob("*.py"):
+        used |= set(re.findall(r'art="([a-z0-9-]+)"', page.read_text(encoding="utf-8")))
+    assert len(used) >= 10
+    for name in used:
+        assert (ui.STATIC / "illustrations" / f"{name}.svg").is_file(), name
+
+
+def test_every_dataset_role_has_an_illustration():
+    pytest.importorskip("scipy")
+    from analysis import synthesis as syn
+    assert {info["role"] for info in syn.DATASET_INFO.values()} <= set(ui.ROLE_ART)
+
+
+def test_svg_assets_make_no_network_requests():
+    """SVG yang dikirim ke browser tidak memuat skrip, gambar, atau URL luar (dashboard publik, tanpa jaringan luar)."""
+    svgs = list(ui.STATIC.glob("*.svg")) + list((ui.STATIC / "illustrations").glob("*.svg"))
+    assert len(svgs) >= 15
+    for f in svgs:
+        body = f.read_text(encoding="utf-8").lower()
+        assert "<script" not in body and "<image" not in body and "<foreignobject" not in body, f.name
+        assert "http://" not in body.replace("http://www.w3.org/", "") and "https://" not in body, f.name
+
+
 def test_no_old_brand_left_in_the_app():
     for f in [*ui.APP_DIR.rglob("*.py"), common.ROOT / ".streamlit" / "config.toml"]:
         assert "klp4.botradar" not in f.read_text(encoding="utf-8"), f

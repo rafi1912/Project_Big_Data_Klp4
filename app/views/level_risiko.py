@@ -12,7 +12,7 @@ db = dd.connect()
 ui.page_header("Risiko · Level", "Level risiko :blue[0–4]",
                "Nama level menggambarkan **kekuatan bukti dan tindakan yang pantas**, bukan vonis tentang pemilik "
                "akun. Ambang ditentukan dengan cross-fitting 2 bagian: setiap akun dinilai dengan ambang yang "
-               "diturunkan dari bagian data lainnya.", source="risk_level_definitions")
+               "diturunkan dari bagian data lainnya.", source="risk_level_definitions", art="scene-review-queue")
 defs = dd.find("risk_level_definitions", sort=[("code", 1)])
 dd.need(len(defs) > 0, dd.NO_SYNTHESIS)
 summ = dd.find("risk_level_summary")

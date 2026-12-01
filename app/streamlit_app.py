@@ -8,7 +8,7 @@ Tidak ada cadangan berupa file: bila MongoDB tidak terjangkau, halaman berhenti 
 Database yang diisi seed_demo.py bertanda `meta`/`demo_seed`: setiap halaman lalu diawali banner "Mode demo".
 
 File ini hanya kerangka: tema, koneksi, banner demo, navigasi berkelompok, dan pemilih dataset. Isi setiap
-halaman ada di app/views/; komponen tampilan dan format angka Indonesia di app/ui_kit.py.
+halaman ada di app/views/; komponen tampilan, ilustrasi, dan format angka Indonesia di app/ui_kit.py.
 Judul <title> awal dan meta tag di HTML yang dikirim Streamlit diatur scripts/patch_streamlit_head.py.
 """
 import sys
@@ -31,6 +31,7 @@ st.logo(str(ui.STATIC / "botradar-logo.svg"), size="large", icon_image=str(ui.ST
 try:
     db = dd.connect()
 except Exception as e:                    # noqa: BLE001 - pesan apa pun, tanggapannya sama
+    ui.state_art("spot-goal-pipeline", offline=True)
     st.error(f"**MongoDB tidak dapat dihubungi** ({type(e).__name__}). Dashboard hanya membaca MongoDB "
              "dan tidak memakai file hasil sebagai cadangan. Nyalakan MongoDB dari root repo:\n\n"
              f"```bash\n{dd.START_CMD}\n```\n\nPastikan `.env` berisi user/password yang sama (lihat `.env.example`), "

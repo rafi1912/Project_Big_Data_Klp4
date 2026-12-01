@@ -1,5 +1,5 @@
 """Komponen tampilan BotRadar: token desain dari pitch deck, format angka Indonesia, header halaman,
-kartu KPI, callout, badge level risiko, tabel berlabel manusia, dan satu template Plotly.
+kartu KPI, callout, badge level risiko, tabel berlabel manusia, ilustrasi, dan satu template Plotly.
 
 Modul ini tidak membaca MongoDB (itu tugas dash_data.py), sehingga fungsi format dan labelnya bisa diuji
 tanpa database. Token warna tercatat juga di DESIGN.md dan .streamlit/config.toml.
@@ -17,7 +17,9 @@ import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC = APP_DIR / "static"
+STATIC_URL = "app/static"         # URL file di app/static (server.enableStaticServing); tanpa jaringan luar
 BRAND = "BotRadar"
+TAGLINE = "Deteksi akun bot/spam lintas platform. Skor menjadi antrean tinjauan manusia, bukan vonis."
 
 
 def tab_title(page_title: str | None = None) -> str:
@@ -142,6 +144,10 @@ ROLE = {"primary_result": ("Hasil utama", "blue"),
         "demo_synthetic": ("Demo sintetis", "yellow")}
 # Peran yang angkanya tidak boleh tampil sebagai pencapaian (biru/hijau), apa pun vonis otomatisnya.
 CAUTION_ROLES = {"cautionary_artefact", "negative_control", "demo_synthetic"}
+# Ilustrasi per peran dataset, sama dengan kartu audit di pitch deck (Facebook = blok file, sintetis = dadu, …).
+ROLE_ART = {"primary_result": "spot-goal-classification", "supporting_small_sample": "spot-small-audience",
+            "cautionary_artefact": "spot-file-blocks", "negative_control": "spot-dice",
+            "unlabelled_indicators": "spot-timeline", "demo_synthetic": "spot-dice"}
 # account_scores.suggested_action (synthesis.ACTION) -> terjemahan tindakan di risk_level_definitions
 ACTION_NAME = {"none": "Tidak diantrekan", "monitor": "Pantau / sampel QA; tinjau bila kapasitas ada",
                "human_review": "Tinjauan manusia, tanpa sanksi otomatis",
@@ -305,6 +311,51 @@ CSS = f"""
   align-items:baseline; gap:.15rem .75rem; }}
 .kl-charthead b {{ color:{PRIMARY}; font-weight:700; font-size:.9375rem; line-height:1.4; }}
 .kl-charthead span {{ color:{MUTED}; font-size:.8125rem; line-height:1.4; }}
+/* ---- ilustrasi (aset SVG deck di app/static/illustrations; dekoratif, aria-hidden) ---- */
+.kl-art {{ display:flex; justify-content:flex-end; }}
+.kl-art__tile {{ width:100%; max-width:10.5rem; aspect-ratio:3/2; border-radius:14px; background:{PANEL};
+  display:flex; align-items:center; justify-content:center; padding:.55rem; }}
+/* cincin radar deck di kaki sidebar: hanya bila layar cukup tinggi, jadi tidak pernah di bawah navigasi/teks */
+@media (min-height: 860px) and (min-width: 641px) {{
+  [data-testid="stSidebar"] {{ isolation:isolate; }}
+  [data-testid="stSidebar"]::before {{ content:""; position:absolute; z-index:-1; right:0; bottom:0; width:15rem;
+    height:15rem; background:url({STATIC_URL}/illustrations/radar-corner.svg) no-repeat right top / contain;
+    transform:scaleY(-1); pointer-events:none; }}
+}}
+.kl-art__tile img {{ width:100%; height:100%; object-fit:contain; display:block; }}
+.kl-hero {{ position:relative; overflow:hidden; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  align-items:center; gap:1.5rem; background:{PRIMARY}; color:#FFFFFF; border-radius:16px;
+  padding:1.75rem 2rem; }}
+.kl-hero__logo {{ height:2.25rem; width:auto; display:block; }}
+.kl-hero__tag {{ margin:.9rem 0 1.1rem; font-size:1.375rem; line-height:1.35; font-weight:700; letter-spacing:-.01em;
+  max-width:32ch; color:#FFFFFF; }}
+.kl-hero .kl-hero__steps {{ list-style:none; display:flex; flex-wrap:wrap; gap:.5rem; margin:0; padding:0; }}
+.kl-hero .kl-hero__steps li {{ margin:0; padding:.3rem .8rem; border-radius:999px; background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.32); font-size:.875rem; font-weight:600; color:#FFFFFF; }}
+.kl-hero__art {{ position:relative; justify-self:center; width:min(15rem, 100%); aspect-ratio:1; }}
+.kl-hero__art::before {{ content:""; position:absolute; inset:-28%; border-radius:50%; background:rgba(255,255,255,.10); }}
+.kl-hero__art img {{ position:relative; z-index:2; width:100%; height:100%; display:block; border-radius:50%;
+  background:{PANEL}; border:6px solid #FFFFFF; box-sizing:border-box; }}
+.kl-hero__ring {{ position:absolute; z-index:1; inset:0; border-radius:50%; border:2px solid rgba(255,255,255,.55);
+  animation:kl-ripple 6s cubic-bezier(.16,1,.3,1) infinite; }}
+.kl-hero__ring:nth-of-type(2) {{ animation-delay:3s; }}
+@keyframes kl-ripple {{ from {{ transform:scale(1); opacity:.7; }} to {{ transform:scale(1.42); opacity:0; }} }}
+.kl-hero__spark {{ position:absolute; width:1.1rem; height:1.1rem; color:#FFFFFF; opacity:.9; }}
+.kl-state {{ display:flex; justify-content:center; padding:.5rem 0 0; }}
+.kl-state .kl-art__tile {{ max-width:12rem; }}
+.kl-state--off img {{ filter:grayscale(1); opacity:.55; }}
+.kl-row__art {{ flex:none; width:4.75rem; aspect-ratio:3/2; border-radius:10px; background:{PANEL};
+  display:flex; align-items:center; justify-content:center; padding:.3rem; }}
+.kl-row__art img {{ width:100%; height:100%; object-fit:contain; display:block; }}
+.kl-row--dim .kl-row__art img {{ opacity:.7; }}
+@media (prefers-reduced-motion: reduce) {{ .kl-hero__ring {{ animation:none; display:none; }} }}
+@media (max-width: 640px) {{
+  .kl-art, [data-testid="stColumn"]:has(> div .kl-art), [data-testid="stColumn"]:has(.kl-art) {{ display:none; }}
+  .kl-hero {{ grid-template-columns:1fr; padding:1.25rem 1.25rem 1.5rem; gap:1rem; }}
+  .kl-hero__art {{ order:-1; width:8.5rem; justify-self:start; }}
+  .kl-hero__tag {{ font-size:1.125rem; }}
+  .kl-row__art {{ display:none; }}
+}}
 @media (max-width: 640px) {{
   .kl-kpi__value {{ font-size:1.6rem; }}
   .kl-row {{ flex-wrap:wrap; }}
@@ -339,15 +390,60 @@ def role_badge_html(role: str | None) -> str:
     return badge_html(label, color)
 
 
+# ---------------------------------------------------------------- ilustrasi
+SPARKLE = ('<svg class="kl-hero__spark" style="{pos}" viewBox="0 0 24 24" aria-hidden="true">'
+           '<path fill="currentColor" d="M12 0C12.9 7 17 11.1 24 12 17 12.9 12.9 17 12 24 11.1 17 7 12.9 0 12 '
+           '7 11.1 11.1 7 12 0Z"/></svg>')
+
+
+def illustration_url(name: str) -> str:
+    return f"{STATIC_URL}/illustrations/{name}.svg"
+
+
+def illustration(name: str, cls: str = "") -> str:
+    """<img> dekoratif dari app/static/illustrations: alt kosong + aria-hidden, jadi pembaca layar melewatinya."""
+    c = f' class="{cls}"' if cls else ""
+    return f'<img{c} src="{illustration_url(name)}" alt="" aria-hidden="true" decoding="async">'
+
+
+def hero():
+    """Pita pembuka BotRadar di halaman utama (pola sampul deck): wordmark putih, satu kalimat, tiga peran sistem,
+    dan ilustrasi jaringan di lingkaran. Riak cincin berhenti bila pengguna memilih gerak dikurangi."""
+    st.html(f'<section class="kl-hero" aria-label="{BRAND}">'
+            f'<div><img class="kl-hero__logo" src="{STATIC_URL}/botradar-logo-white.svg" alt="{BRAND}">'
+            f'<p class="kl-hero__tag">{html.escape(TAGLINE)}</p>'
+            '<ul class="kl-hero__steps"><li>Spark memproses</li><li>MongoDB menyajikan</li>'
+            '<li>Moderator memutuskan</li></ul></div>'
+            '<div class="kl-hero__art" aria-hidden="true"><span class="kl-hero__ring"></span>'
+            f'<span class="kl-hero__ring"></span>{illustration("hero-network")}</div>'
+            + SPARKLE.format(pos="right:46%;top:14%") + SPARKLE.format(pos="right:3%;bottom:10%;width:.8rem")
+            + '</section>')
+
+
+def state_art(name: str = "spot-goal-pipeline", *, offline: bool = False):
+    """Ilustrasi kecil di atas pesan keadaan kosong/galat; versi abu-abu untuk MongoDB yang tidak terjangkau."""
+    st.html(f'<div class="kl-state{" kl-state--off" if offline else ""}"><span class="kl-art__tile">'
+            f'{illustration(name)}</span></div>')
+
+
 # ---------------------------------------------------------------- header halaman (pola deck)
-def page_header(chip: str, title: str, subtitle: str, *, source: str | None = None, role: str | None = None):
-    """Chip seksi (+ badge peran dataset) dan sumber MongoDB, judul dengan satu frasa :blue[…], garis biru,
-    lalu subjudul satu kalimat. Judul tetap st.title supaya terbaca sebagai h1 (dan oleh AppTest)."""
+def page_header(chip: str, title: str, subtitle: str, *, source: str | None = None, role: str | None = None,
+                art: str | None = None):
+    """Chip seksi (+ badge peran dataset) dan sumber MongoDB, judul dengan satu frasa :blue[…], ilustrasi
+    halaman di kanan (di atas cincin radar deck), garis biru, lalu subjudul satu kalimat. Judul tetap st.title
+    supaya terbaca sebagai h1 (dan oleh AppTest). Di layar sempit ilustrasi disembunyikan."""
     right = (f'<span class="kl-src"><span class="kl-ico" aria-hidden="true" style="font-size:1rem">database'
              f'</span>MongoDB · <code>{html.escape(source)}</code></span>') if source else ""
-    st.html(f'<div class="kl-head"><div class="kl-head__left"><span class="kl-chip">{html.escape(chip)}</span>'
+    head = (f'<div class="kl-head"><div class="kl-head__left"><span class="kl-chip">{html.escape(chip)}</span>'
             f'{role_badge_html(role)}</div>{right}</div>')
-    st.title(title, anchor=False)
+    if art:
+        left, pic = st.columns([5, 1.3], vertical_alignment="center", gap="medium")
+        left.html(head)
+        left.title(title, anchor=False)
+        pic.html(f'<div class="kl-art"><span class="kl-art__tile">{illustration(art)}</span></div>')
+    else:
+        st.html(head)
+        st.title(title, anchor=False)
     st.html(f'<div class="kl-sub"><p>{inline(subtitle)}</p></div>')
 
 
