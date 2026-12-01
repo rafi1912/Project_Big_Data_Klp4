@@ -177,8 +177,8 @@ memanggil layanan luar.
 
 **Data demo** (`python scripts/seed_demo.py`, butuh database kosong; `--reset` menghapus isi database
 `MONGO_DB` dulu) memuat hanya data tanpa identitas akun nyata:
-- hasil batch + skor streaming dataset **sintetis** `twitter_bot_detection` yang di-commit di `reports/` dan
-  `data/gold/` (username buatan Faker) → halaman 1–5 berisi dataset itu saja;
+- hasil batch + skor streaming dataset **sintetis** `twitter_bot_detection` yang di-commit di `demo/pipeline/`
+  (username buatan Faker) → halaman 1–5 berisi dataset itu saja;
 - agregat hasil analisis dari run lengkap (`demo/analysis_aggregates.json`, dibuat
   `scripts/export_demo_snapshot.py` yang menolak menulis bila ada pola identitas) → halaman Level Risiko
   dan Perbandingan Lintas Platform menampilkan angka hasil run lengkap;

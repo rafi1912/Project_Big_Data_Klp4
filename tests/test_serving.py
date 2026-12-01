@@ -28,7 +28,7 @@ def test_clean_turns_missing_into_null_and_numpy_into_python():
 
 
 def test_loader_documents_for_the_committed_demo_dataset():
-    docs = load_mongo.dataset_documents(common.load_config(), "twitter_bot_detection")
+    docs = load_mongo.dataset_documents(_script("seed_demo").demo_config(), "twitter_bot_detection")
     assert set(docs) == set(load_mongo.COLLECTIONS)
     assert docs["pipeline_dq"][0]["dataset"] == "twitter_bot_detection"
     assert docs["pipeline_metrics"][0]["best_model"]
@@ -65,7 +65,7 @@ def test_demo_levels_follow_the_evidence_gate():
 
 def test_demo_accounts_on_committed_synthetic_predictions():
     seed = _script("seed_demo")
-    pred = pd.read_parquet(common.path_of(common.load_config(), "gold", "twitter_bot_detection",
+    pred = pd.read_parquet(common.path_of(seed.demo_config(), "gold", "twitter_bot_detection",
                                           "test_predictions.parquet"))
     docs, gate = seed.demo_accounts(pred)
     assert len(docs) == len(pred) and gate["passed"] is False

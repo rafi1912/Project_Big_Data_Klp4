@@ -1,8 +1,8 @@
 """Isi MongoDB dengan data DEMO supaya dashboard bisa dibuka tanpa Kaggle dan tanpa Spark.
 
 Yang dimuat — semuanya sudah ada di repo dan TIDAK berisi identitas akun nyata:
-  1. Hasil ingest/process/train untuk dataset SINTETIS `twitter_bot_detection` (reports/ dan
-     data/gold/ yang di-commit; username buatan Faker), termasuk skor streaming yang di-commit.
+  1. Hasil ingest/process/train untuk dataset SINTETIS `twitter_bot_detection` yang di-commit di
+     demo/pipeline/ (username buatan Faker), termasuk skor streaming.
   2. Agregat hasil analisis lintas platform dari run lengkap (demo/analysis_aggregates.json):
      metrik model, ringkasan level risiko, perbandingan konsep, bukti koordinasi. Tanpa baris per akun.
   3. `account_scores` demo = akun uji sintetis di atas, dengan level risiko dihitung memakai aturan
@@ -33,6 +33,9 @@ from pipeline import load_mongo  # noqa: E402
 
 DEMO_KEY = "twitter_bot_detection"
 SNAPSHOT = ROOT / "demo" / "analysis_aggregates.json"
+# Keluaran pipeline batch dataset sintetis yang di-commit: tata letaknya sama dengan yang ditulis
+# `run_all.sh pipeline` (reports/, data/gold/, data/gold/stream_scores/), tetapi berakar di demo/pipeline/.
+DEMO_PIPELINE = Path("demo") / "pipeline"
 DEMO_CONTENTS = [
     "hasil batch + skor streaming dataset sintetis twitter_bot_detection (username buatan Faker)",
     "agregat hasil analisis tanpa identitas akun (demo/analysis_aggregates.json)",
@@ -83,6 +86,14 @@ def demo_accounts(pred: pd.DataFrame) -> tuple[list, dict]:
     return docs, gate
 
 
+def demo_config() -> dict:
+    """config.yaml dengan zona keluaran pipeline (reports, gold, stream_out) diarahkan ke demo/pipeline/."""
+    cfg = common.load_config()
+    cfg["paths"] = {**cfg["paths"],
+                    **{k: str(DEMO_PIPELINE / cfg["paths"][k]) for k in ("reports", "gold", "stream_out")}}
+    return cfg
+
+
 def write_demo_marker(db):
     """Tandai database sebagai demo; dashboard lalu menampilkan banner di setiap halaman. Pemuat run
     lengkap (src/pipeline/load_mongo.py, src/analysis/synthesis.py) menghapus penanda ini."""
@@ -94,7 +105,7 @@ def write_demo_marker(db):
 
 def seed(db) -> dict:
     """Isi `db` (dianggap kosong) dengan seluruh data demo. Mengembalikan jumlah dokumen per koleksi."""
-    cfg = common.load_config()
+    cfg = demo_config()
     load_mongo.ensure_indexes(db)
     counts = load_mongo.write_dataset(db, DEMO_KEY, load_mongo.dataset_documents(cfg, DEMO_KEY))
     parts = sorted(common.path_of(cfg, "stream_out", DEMO_KEY).glob("*.parquet"))
