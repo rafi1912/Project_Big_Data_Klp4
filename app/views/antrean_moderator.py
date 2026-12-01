@@ -59,11 +59,14 @@ if scored:
                "precision ≈ base rate, antrean tidak lebih baik daripada memilih akun secara acak. Label tidak "
                "ditampilkan di tabel operasional.")
 else:
-    st.caption("Dataset ini tidak berlabel dan tidak punya skor model: urutan memakai level dan tier indikator.")
+    st.caption("Dataset ini tidak berlabel dan tidak punya skor model: urutan memakai level (tertinggi dulu, NA "
+               "terakhir) dan tier indikator.")
 
 q = acc[acc["risk_level_code"].isin(pick)]
-q = q.sort_values(["rf_p_inauthentic"] if scored else ["risk_level_code", "tiktok_review_tier"],
-                  ascending=False, na_position="last")
+if scored:
+    q = q.sort_values(["rf_p_inauthentic"], ascending=False, na_position="last")
+else:   # level tertinggi dulu, NA terakhir, lalu tier indikator (bukan urutan abjad kode/tier)
+    q = ui.sort_unscored_queue(q)
 if q["risk_level_basis"].eq("evidence_gate_failed_no_signal").any():
     st.error("Model dataset ini **gagal evidence gate** (tidak lebih baik daripada acak): semua akun berstatus "
              "*Tidak dapat dinilai* (NA), bukan Level 0.", icon=":material/gpp_bad:")

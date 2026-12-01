@@ -154,7 +154,8 @@ def level_action(code, raw=None) -> str:
     return LEVEL_ACTION_NAME.get(level_code(code), text(raw))
 
 
-TIKTOK_TIER = {"secondary_context": "Konteks sekunder", "weak_signal_only": "Sinyal lemah saja",
+TIKTOK_TIER = {"priority_review": "Prioritas tinjauan", "secondary_context": "Konteks sekunder",
+               "weak_signal_only": "Sinyal lemah saja",
                "no_indicator_fired": "Tidak ada indikator menyala",
                "behaviour_not_assessable": "Perilaku tidak dapat dinilai"}
 EVIDENCE_NAME = {"per_post_timestamps": "Waktu unggah per postingan", "per_post_content": "Konten per postingan",
@@ -209,6 +210,35 @@ def level_label(code, name: str | None = None) -> str:
     """'2 · Indikasi kuat …' — nomor dan nama selalu tampil bersama, jadi warna tidak berdiri sendiri."""
     c = level_code(code)
     return f"{c} · {name or LEVEL_NAME.get(c, c)}"
+
+
+# ---------------------------------------------------------------- urutan antrean tanpa skor model
+# Tier review TikTok dari yang paling mendesak, mengikuti urutan aturan tier() di src/tiktok_pipeline.py.
+TIKTOK_TIER_ORDER = ["priority_review", "secondary_context", "weak_signal_only", "no_indicator_fired",
+                     "behaviour_not_assessable"]
+
+
+def level_rank(code) -> int:
+    """Peringkat antrean untuk kode level: 4 > 3 > 2 > 1 > 0, lalu NA (-1) paling akhir.
+    NA berarti tidak dapat dinilai: bukan Level 0, tetapi juga bukan prioritas. Mengurutkan kode sebagai teks
+    menaruh 'NA' di atas '1' dan '2'."""
+    c = level_code(code)
+    return int(c) if c.isdigit() else -1
+
+
+def tier_rank(tier) -> int:
+    """Posisi tier TikTok di TIKTOK_TIER_ORDER (0 = paling mendesak); tier kosong atau tak dikenal paling akhir."""
+    return TIKTOK_TIER_ORDER.index(tier) if tier in TIKTOK_TIER_ORDER else len(TIKTOK_TIER_ORDER)
+
+
+def sort_unscored_queue(df: pd.DataFrame) -> pd.DataFrame:
+    """Antrean tanpa skor model (mis. TikTok): level tertinggi dulu dengan NA terakhir, lalu tier dari yang paling
+    mendesak. Urutan stabil: akun dengan level dan tier yang sama tetap pada urutan asalnya."""
+    tiers = df["tiktok_review_tier"] if "tiktok_review_tier" in df.columns else pd.Series(None, index=df.index)
+    key = pd.DataFrame({"level": df["risk_level_code"].map(level_rank).to_numpy(),
+                        "tier": tiers.map(tier_rank).to_numpy()})
+    order = key.sort_values(["level", "tier"], ascending=[False, True], kind="stable").index
+    return df.iloc[order.to_numpy()]
 
 
 # ---------------------------------------------------------------- CSS (hanya yang tidak bisa diatur tema)

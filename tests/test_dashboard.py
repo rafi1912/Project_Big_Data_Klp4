@@ -110,6 +110,30 @@ def test_moderator_queue_threshold_and_evidence_gate(demo_db):
     assert not at.exception and at.select_slider[0].value == 0.9
 
 
+def test_unscored_queue_lists_level_1_before_na(demo_db):
+    """Dataset tanpa skor model (bentuk TikTok): antrean diurutkan level tertinggi dulu, NA terakhir."""
+    from pymongo import MongoClient
+
+    db = MongoClient(common.mongo_uri(), serverSelectionTimeoutMS=1500)[TEST_DB]
+    rows = [("NA", "weak_signal_only"), ("1", "secondary_context"), ("0", "no_indicator_fired"),
+            ("NA", "behaviour_not_assessable"), ("1", "priority_review"), ("0", "weak_signal_only")]
+    db["account_scores"].insert_many([
+        {"account_uid": f"unscored_fixture_{i}", "dataset": "unscored_fixture", "platform": "tiktok",
+         "dataset_role": "unlabelled_indicators", "source_ref": str(i), "label": None, "rf_p_inauthentic": None,
+         "risk_level_code": code, "risk_level_basis": "indicator_rule", "suggested_action": "none",
+         "tiktok_review_tier": tier} for i, (code, tier) in enumerate(rows)])
+    try:
+        at = _run("Antrean Review Moderator")
+        at.selectbox(key="queue_dataset").set_value("unscored_fixture").run()
+        assert not at.exception
+        assert sorted(at.multiselect[0].value) == ["0", "1", "NA"]          # tanpa Level 2: semua level terpilih
+        codes = at.dataframe[0].value["risk_level_code"].tolist()
+        assert codes == ["1", "1", "0", "0", "NA", "NA"]
+    finally:
+        db["account_scores"].delete_many({"dataset": "unscored_fixture"})
+        db.client.close()
+
+
 def _row_total_messages(at):
     """Pesan info/success/warning yang menyebut total baris atau ambang jumlah baris (tidak ada lagi ambang)."""
     pattern = re.compile(r"Total baris|100[.,]?000|\bminimum\b", re.IGNORECASE)

@@ -81,6 +81,36 @@ def test_level_actions_are_indonesian_per_code():
     assert ui.level_action("9", "raw action") == "raw action"                     # kode tak dikenal: teks asli
 
 
+def test_level_rank_puts_na_last():
+    codes = ["NA", "0", "2", "1", "4", "3"]
+    assert sorted(codes, key=ui.level_rank, reverse=True) == ["4", "3", "2", "1", "0", "NA"]
+    assert ui.level_rank(None) == ui.level_rank("NA") < ui.level_rank("0")    # NA bukan Level 0, dan paling akhir
+    assert ui.level_rank(1.0) == 1
+
+
+def test_tiktok_tier_order_follows_the_pipeline_rule():
+    """Urutan tier = urutan return di tier() src/tiktok_pipeline.py (aturan bertingkat, paling kuat dulu)."""
+    src = (common.ROOT / "src" / "tiktok_pipeline.py").read_text(encoding="utf-8")
+    body = src[src.index("    def tier(r):"):src.index('p["review_tier"]')]
+    assert [body.index(f'"{t}"') for t in ui.TIKTOK_TIER_ORDER] == sorted(body.index(f'"{t}"')
+                                                                         for t in ui.TIKTOK_TIER_ORDER)
+    assert set(ui.TIKTOK_TIER_ORDER) == set(ui.TIKTOK_TIER)                 # setiap tier punya label Indonesia
+    assert ui.tier_rank("priority_review") == 0 and ui.tier_rank(None) == len(ui.TIKTOK_TIER_ORDER)
+
+
+def test_unscored_queue_never_puts_na_above_level_1():
+    df = pd.DataFrame({
+        "account_uid": list("abcdefgh"),
+        "risk_level_code": ["NA", "0", "1", "NA", "1", "0", "NA", "1"],
+        "tiktok_review_tier": ["weak_signal_only", "no_indicator_fired", "secondary_context",
+                               "behaviour_not_assessable", "priority_review", "weak_signal_only",
+                               "weak_signal_only", "secondary_context"]}, index=[10, 11, 12, 13, 14, 15, 16, 17])
+    out = ui.sort_unscored_queue(df)
+    assert out["risk_level_code"].tolist() == ["1", "1", "1", "0", "0", "NA", "NA", "NA"]
+    assert out["account_uid"].tolist() == ["e", "c", "h", "f", "b", "a", "g", "d"]   # tier, lalu urutan asal
+    assert sorted(out.index) == sorted(df.index)                                   # baris tidak hilang/dobel
+
+
 def test_level_label_never_relies_on_colour_alone():
     assert ui.level_label("2") == "2 · Indikasi kuat tingkat akun - prioritas tinjauan manusia"
     assert ui.level_label(None) == "NA · Tidak dapat dinilai"          # kosong = NA, bukan Level 0
