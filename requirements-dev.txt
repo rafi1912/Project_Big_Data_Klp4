@@ -1,2 +1,4 @@
 ruff==0.17.4
 pytest>=8
+nbconvert        # menjalankan notebooks/walkthrough.ipynb: jupyter nbconvert --execute
+ipykernel        # kernel Python untuk notebook
