@@ -1,0 +1,64 @@
+# Tema dashboard klp4.botradar — token dari pitch deck Figma kelompok (lihat DESIGN.md).
+# Streamlit membaca file ini dari direktori kerja saat `streamlit run app/streamlit_app.py` dijalankan
+# dari root repo.
+
+[server]
+# Font Manrope di-host sendiri dari app/static (tanpa Google Fonts, tanpa jaringan eksternal saat runtime).
+enableStaticServing = true
+
+[browser]
+# Jangan kirim statistik pemakaian dari browser pengunjung ke luar.
+gatherUsageStats = false
+
+[client]
+# Sembunyikan menu pengembang (termasuk pengganti tema gelap yang tidak dirancang untuk dashboard ini).
+toolbarMode = "minimal"
+
+[theme]
+# jarak di bawah header Streamlit (default 6rem terasa kosong di proyektor)
+paddingTop = "1.5rem"
+base = "light"
+primaryColor = "#1E5BD8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F3F6"
+textColor = "#16181D"
+borderColor = "#D9DCE2"
+dataframeBorderColor = "#E6E8EC"
+dataframeHeaderBackgroundColor = "#F6F8FC"
+dataframeHeaderTextColor = "#5C6066"
+linkColor = "#1E5BD8"
+font = "Manrope, sans-serif"
+headingFont = "Manrope, sans-serif"
+baseRadius = "0.625rem"
+headingFontSizes = ["2.25rem", "1.25rem", "1.125rem", "1rem", "0.875rem", "0.75rem"]
+headingFontWeights = [700, 700, 700, 600, 600, 600]
+chartCategoricalColors = ["#1E5BD8", "#8EADF0", "#A9AFBA", "#5C6066", "#E9B949"]
+# Palet dasar (callout, badge, teks berwarna). Teks berwarna di atas latarnya lolos WCAG AA.
+blueColor = "#1E5BD8"
+blueBackgroundColor = "#EEF3FD"
+blueTextColor = "#1E5BD8"
+greenColor = "#2E9E5B"
+greenBackgroundColor = "#E8F3EA"
+greenTextColor = "#17602B"
+redColor = "#B42318"
+redBackgroundColor = "#FDECEA"
+redTextColor = "#B42318"
+yellowColor = "#E9B949"
+yellowBackgroundColor = "#FDF3DC"
+yellowTextColor = "#7A4D00"
+orangeColor = "#E8772E"
+orangeBackgroundColor = "#FCEADF"
+orangeTextColor = "#8F3F0A"
+grayColor = "#A9AFBA"
+grayBackgroundColor = "#F1F3F6"
+grayTextColor = "#5C6066"
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/Manrope-Variable.woff2"
+weight = "200 800"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#F6F8FC"
+secondaryBackgroundColor = "#FFFFFF"
