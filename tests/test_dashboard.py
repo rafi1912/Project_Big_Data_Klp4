@@ -95,6 +95,8 @@ def test_every_page_renders_from_mongodb(demo_db, page):
 def test_dataset_selector_only_on_pipeline_pages(demo_db):
     at = _run("Kualitas Data")
     assert [s.value for s in at.sidebar.selectbox] == ["twitter_bot_detection"]
+    # dataset sintetis = kontrol negatif: peringatannya tampil di halaman, bukan hanya di sidebar
+    assert any(w.value.startswith("**Kontrol negatif**") for w in at.warning)
     assert not _run("Level Risiko").sidebar.selectbox
 
 

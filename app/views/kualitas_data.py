@@ -12,6 +12,7 @@ dq = dd.one("pipeline_dq", {"dataset": ds})
 ui.page_header("Pipeline · Kualitas data", f"Kualitas data · :blue[{ui.pipeline_name(ds)}]",
                "Dari file mentah (bronze) ke baris bersih (silver): duplikat dan baris tanpa label dibuang, "
                "nilai kosong diukur per kolom.", source="pipeline_dq", role=role)
+ui.dataset_caution(role, cfg.get("note"))
 
 ui.kpi_row([
     ui.KPI("table_rows", ui.fmt_int(dq["rows_raw"]), "baris mentah", "zona bronze"),

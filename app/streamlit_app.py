@@ -65,19 +65,22 @@ if on_pipeline_page:
     ready = dd.pipeline_ready()
     info = dd.pipeline_info()
     if ready:
+        roles = dd.roles_by_kaggle()
         kept = st.session_state.get("_dataset_kept")
+        main = next((k for k in ready if roles.get(info.get(k, {}).get("kaggle", "")) == "primary_result"), None)
+        start = kept if kept in ready else main if main else ready[0]   # hasil utama dulu, bukan urutan abjad
         st.sidebar.selectbox(
-            "Dataset pipeline", ready, key=dd.DATASET_KEY, index=ready.index(kept) if kept in ready else 0,
+            "Dataset pipeline", ready, key=dd.DATASET_KEY, index=ready.index(start),
             format_func=ui.pipeline_name,
             help="Halaman Kualitas Data, EDA, Model & Evaluasi, dan Streaming menampilkan satu dataset pipeline "
                  "batch.")
         ds = st.session_state[dd.DATASET_KEY]
         st.session_state["_dataset_kept"] = ds          # tetap terpilih setelah membuka halaman lain
-        role = dd.roles_by_kaggle().get(info.get(ds, {}).get("kaggle", ""))
+        role = roles.get(info.get(ds, {}).get("kaggle", ""))
         platform = info.get(ds, {}).get("platform")
         st.sidebar.markdown(" ".join(b for b in (f":gray-badge[{platform}]" if platform else "", ui.role_badge(role))
                                      if b))
-        if info.get(ds, {}).get("note"):
+        if info.get(ds, {}).get("note") and role not in ui.CAUTION_ROLES:   # peringatan tampil di halaman
             st.sidebar.caption(info[ds]["note"])
     else:
         st.session_state.pop(dd.DATASET_KEY, None)

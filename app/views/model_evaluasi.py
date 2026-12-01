@@ -11,21 +11,23 @@ ds, cfg, role = dd.current_dataset()
 ui.page_header("Pipeline · Model", f"Model & evaluasi · :blue[{ui.pipeline_name(ds)}]",
                "Model terbaik dipilih pada data validasi; kartu metrik di bawah dihitung pada data uji.",
                source="pipeline_metrics", role=role)
+ui.dataset_caution(role, cfg.get("note"))
 mt = dd.one("pipeline_metrics", {"dataset": ds})
 dd.need(mt is not None, "Model belum dilatih untuk dataset ini.")
-ui.verdict(mt["verdict"])
+ui.verdict(mt["verdict"], role)
 
 t = mt["test"]
 base = mt["baseline_majority_accuracy"]
 lift = t["accuracy"] - base
-# Angka biru = hasil yang bisa dipercaya. Vonis LEMAH (tanpa sinyal) atau WASPADA (curiga leakage) -> tinta.
-trusted = str(mt["verdict"]).startswith("WAJAR")
+# Angka biru = hasil yang bisa dipercaya. Vonis LEMAH (tanpa sinyal), WASPADA (curiga leakage), atau dataset
+# artefak/kontrol negatif -> tinta.
+trusted = str(mt["verdict"]).startswith("WAJAR") and role not in ui.CAUTION_ROLES
 tone = "" if trusted else "muted"
 ui.kpi_row([
     ui.KPI("insights", ui.fmt_dec(mt["test_auc"]), "ROC-AUC (uji)", "0,5 = tebakan acak",
            tone="accent" if trusted else "muted"),
     ui.KPI("target", ui.fmt_dec(t["accuracy"]), "Akurasi", f"{ui.fmt_signed(lift)} vs baseline",
-           tone=tone, caption_tone="up" if lift > 0 else "down"),
+           tone=tone, caption_tone=("up" if lift > 0 else "down") if trusted else ""),
     ui.KPI("filter_alt", ui.fmt_dec(t["precision_bot"]), "Precision bot", tone=tone),
     ui.KPI("search", ui.fmt_dec(t["recall_bot"]), "Recall bot", tone=tone),
     ui.KPI("balance", ui.fmt_dec(t["f1_bot"]), "F1 bot", tone=tone),

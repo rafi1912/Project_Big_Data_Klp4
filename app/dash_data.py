@@ -70,6 +70,17 @@ def roles_by_kaggle() -> dict:
     return out
 
 
+def roles_by_dataset() -> dict:
+    """Peran dataset analisis (koleksi `datasets`), per kunci dataset (twitter_real, facebook, …)."""
+    return {d["dataset"]: d.get("dataset_role") for d in connect()["datasets"].find({}, {"_id": 0, "dataset": 1,
+                                                                                        "dataset_role": 1})}
+
+
+def dataset_verdict(dataset) -> str | None:
+    d = connect()["datasets"].find_one({"dataset": dataset}, {"_id": 0, "verdict": 1})
+    return (d or {}).get("verdict")
+
+
 def current_dataset():
     """(kunci dataset, konfigurasinya, peran) dari pilihan di sidebar; berhenti bila belum ada hasil pipeline."""
     ds = st.session_state.get(DATASET_KEY)

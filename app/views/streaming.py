@@ -12,6 +12,7 @@ ui.page_header("Pipeline · Streaming", f"Streaming scoring · :blue[{ui.pipelin
                "Micro-batch akun (dari data uji, disimulasikan oleh `simulate_feed.py`) diberi skor oleh "
                "`stream.py` (Spark Structured Streaming) dan ditulis ke MongoDB `stream_scores`. "
                "Di produksi sumbernya Kafka.", source="stream_scores", role=role)
+ui.dataset_caution(role, cfg.get("note"))
 s = dd.find("stream_scores", {"dataset": ds})
 dd.need(len(s) > 0, "Belum ada skor streaming di MongoDB. Jalankan:\n\n```bash\ncd src\npython simulate_feed.py "
                     f"{ds} --reset --batches 5 --size 200 --interval 3 &\npython stream.py {ds}\n```")

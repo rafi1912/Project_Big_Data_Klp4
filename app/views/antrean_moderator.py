@@ -15,8 +15,11 @@ dd.need(bool(sets), dd.NO_SYNTHESIS)
 names = dd.level_names()
 
 with st.container(border=True):
-    f1, f2, f3 = st.columns([1.1, 1.6, .8], gap="medium")
-    d = f1.selectbox("Dataset", sets, key="queue_dataset", format_func=ui.analysis_name)
+    f1, f2, f3 = st.columns([1, 2.1, .75], gap="medium")
+    roles = dd.roles_by_dataset()
+    main = next((s for s in sets if roles.get(s) == "primary_result"), None)   # hasil utama dulu, bukan abjad
+    d = f1.selectbox("Dataset", sets, key="queue_dataset", format_func=ui.analysis_name,
+                     index=sets.index(main) if main else 0)
     codes = sorted(db["account_scores"].distinct("risk_level_code", {"dataset": d}),
                    key=lambda c: ui.LEVEL_ORDER.index(c) if c in ui.LEVEL_ORDER else 99)
     default = [c for c in ("2",) if c in codes] or codes
@@ -26,6 +29,11 @@ with st.container(border=True):
 
 acc = dd.find("account_scores", {"dataset": d})
 gate_failed = acc["risk_level_basis"].eq("evidence_gate_failed_no_signal").any()
+role = roles.get(d) or (acc["dataset_role"].iloc[0] if "dataset_role" in acc.columns and len(acc) else None)
+caution_role = role in ui.CAUTION_ROLES
+if role == "cautionary_artefact":
+    ui.dataset_caution(role, dd.dataset_verdict(d))
+not_trusted = gate_failed or caution_role
 scored = acc["rf_p_inauthentic"].notna().any()
 labelled = acc["label"].notna()
 if scored:
@@ -38,12 +46,12 @@ if scored:
     base = lab["label"].mean() if len(lab) else None
     ui.kpi_row([
         ui.KPI("checklist", ui.fmt_int(acc["risk_level_code"].isin(pick).sum()), "akun di level terpilih",
-               tone="muted" if gate_failed else ""),
+               tone="muted" if not_trusted else ""),
         ui.KPI("label", ui.fmt_int(len(sel)), "akun berlabel di atas ambang", f"ambang skor {ui.fmt_dec(thr, 2)}",
-               tone="muted" if gate_failed else ""),
-        # model yang gagal evidence gate tidak diberi warna "hasil": precision-nya tidak lebih baik dari acak
+               tone="muted" if not_trusted else ""),
+        # gagal evidence gate atau dataset artefak: precision-nya tidak diberi warna "hasil"
         ui.KPI("verified", ui.fmt_dec(prec) if prec is not None else "—", "precision pada ambang ini",
-               tone="muted" if gate_failed else "accent"),
+               tone="muted" if not_trusted else "accent"),
         ui.KPI("casino", ui.fmt_dec(base) if base is not None else "—", "base rate (acak)",
                "precision bila akun dipilih acak", tone="muted"),
     ])
@@ -68,9 +76,11 @@ columns = {"rank_in_dataset": ui.Col("Peringkat", "int", "Urutan skor di dataset
                                      width="small"),
            "account_uid": ui.Col("ID akun"), "source_ref": ui.Col("Ref. sumber"),
            "rf_p_inauthentic": ui.Col("Skor model", "dec3", "Probabilitas akun tidak autentik menurut model."),
-           "risk_level_code": ui.Col("Level risiko", "level", width=340),
-           "tindakan": ui.Col("Tindakan disarankan")}
+           "risk_level_code": ui.Col("Level risiko", "level", width="large")}
+if view["rank_in_dataset"].isna().all() if "rank_in_dataset" in view.columns else False:
+    columns.pop("rank_in_dataset")                       # mis. TikTok: tidak ada peringkat skor
 if not scored:
+    columns.pop("rf_p_inauthentic")                      # tanpa skor model: kolomnya kosong semua
     columns |= {"tier": ui.Col("Tier review TikTok"), "tiktok_video_count": ui.Col("Video", "int"),
                 "ind_burst_posting": ui.Col("Unggahan beruntun", "int"),
                 "ind_caption_duplication": ui.Col("Duplikasi caption", "int"),
@@ -81,4 +91,10 @@ if not scored:
     columns |= {c: ui.Col(ui.humanize(c)) for c in view.columns
                 if c.startswith(("ind_", "tiktok_")) and c not in columns and c != "tiktok_review_tier"}
 st.subheader(f"{ui.fmt_int(len(view))} akun teratas", anchor=False)
+# Tindakan ditentukan oleh level, jadi ditulis sekali per level di atas tabel (bukan diulang di setiap baris);
+# kolom level mendapat lebar penuh untuk nomor + nama lengkapnya.
+actions = view.drop_duplicates("risk_level_code")[["risk_level_code", "tindakan"]]
+if len(actions):
+    st.markdown("  \n".join(f"**{ui.level_label(r.risk_level_code, names.get(r.risk_level_code))}** → "
+                             f"tindakan disarankan: {r.tindakan}" for r in actions.itertuples()))
 ui.table(view, columns)

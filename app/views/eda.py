@@ -15,6 +15,7 @@ dq = dd.one("pipeline_dq", {"dataset": ds})
 ui.page_header("Pipeline · EDA", f"Eksplorasi data · :blue[{ui.pipeline_name(ds)}]",
                "Sebaran setiap fitur menurut kelas, korelasinya dengan label, dan jumlah rekaman per bulan.",
                source="pipeline_eda_sample", role=role)
+ui.dataset_caution(role, cfg.get("note"))
 
 sample = dd.find("pipeline_eda_sample", {"dataset": ds})
 dd.need(len(sample) > 0, "Sampel EDA belum dimuat untuk dataset ini.")
@@ -47,9 +48,9 @@ if len(fs):
     st.subheader("Statistik fitur per kelas", anchor=False)
     fs["kelas"] = fs["label"].map(lambda v: f"{v} · {CLASS.get(v, v)}")
     fs["fitur"] = fs["feature"].map(ui.feature_label)
-    ui.table(fs, {"fitur": ui.Col("Fitur"), "kelas": ui.Col("Kelas"), "mean": ui.Col("Rata-rata", "dec3"),
-                  "std": ui.Col("Simpangan baku", "dec3"), "median": ui.Col("Median", "dec3"),
-                  "min": ui.Col("Min", "dec3"), "max": ui.Col("Maks", "dec3")})
+    ui.table(fs, {"fitur": ui.Col("Fitur"), "kelas": ui.Col("Kelas"), "mean": ui.Col("Rata-rata", "num3"),
+                  "std": ui.Col("Simpangan baku", "num3"), "median": ui.Col("Median", "num3"),
+                  "min": ui.Col("Min", "num3"), "max": ui.Col("Maks", "num3")})
 
 mc = dd.find("pipeline_monthly_counts", {"dataset": ds})
 if len(mc):

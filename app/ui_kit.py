@@ -29,6 +29,7 @@ CHART_2 = "#8EADF0"           # seri kedua grafik
 CHART_3 = "#A9AFBA"           # seri ketiga / pembanding netral
 SUCCESS_BG, SUCCESS = "#E8F3EA", "#17602B"
 DANGER_BG, DANGER = "#FDECEA", "#B42318"
+CAUTION_BG, CAUTION = "#FDF3DC", "#7A4D00"   # pasangan kuning (theme yellowBackgroundColor / yellowTextColor)
 FONT = "Manrope, sans-serif"
 
 # Warna level risiko diambil dari slide 12 deck (tangga level risiko). Teks di atas warna ini selalu INK:
@@ -86,6 +87,13 @@ def fmt_pct(x, digits: int = 1, *, already_percent: bool = False) -> str:
     return _id_separators(f"{v:,.{digits}f}") + "%"
 
 
+def fmt_num(x, digits: int = 3) -> str:
+    """Angka statistik tanpa nol desimal yang tidak perlu: 1131.0 -> '1.131', 0.6234 -> '0,623'.
+    Tidak ambigu dalam format Indonesia: titik selalu ribuan, koma selalu desimal."""
+    s = fmt_dec(x, digits)
+    return s.rstrip("0").rstrip(",") if "," in s else s
+
+
 def fmt_signed(x, digits: int = 3) -> str:
     """Selisih bertanda: 0.012 -> '+0,012', -0.003 -> '−0,003'."""
     if _missing(x):
@@ -107,7 +115,7 @@ def fmt_bool(x) -> str:
 
 
 FORMATTERS = {
-    "int": fmt_int, "dt": fmt_datetime, "bool": fmt_bool,
+    "int": fmt_int, "dt": fmt_datetime, "bool": fmt_bool, "num3": fmt_num,
     "dec2": lambda v: fmt_dec(v, 2), "dec3": fmt_dec, "dec4": lambda v: fmt_dec(v, 4),
     "pct1": fmt_pct, "pct2": lambda v: fmt_pct(v, 2), "pctv": lambda v: fmt_pct(v, 2, already_percent=True),
 }
@@ -126,6 +134,8 @@ ROLE = {"primary_result": ("Hasil utama", "blue"),
         "negative_control": ("Kontrol negatif", "yellow"),
         "unlabelled_indicators": ("Tanpa label · indikator saja", "gray"),
         "demo_synthetic": ("Demo sintetis", "yellow")}
+# Peran yang angkanya tidak boleh tampil sebagai pencapaian (biru/hijau), apa pun vonis otomatisnya.
+CAUTION_ROLES = {"cautionary_artefact", "negative_control", "demo_synthetic"}
 # account_scores.suggested_action (synthesis.ACTION) -> terjemahan tindakan di risk_level_definitions
 ACTION_NAME = {"none": "Tidak diantrekan", "monitor": "Pantau / sampel QA; tinjau bila kapasitas ada",
                "human_review": "Tinjauan manusia, tanpa sanksi otomatis",
@@ -268,7 +278,7 @@ def inline(text: str) -> str:
 
 def badge_html(label: str, color: str) -> str:
     fg, bg = {"red": (DANGER, DANGER_BG), "green": (SUCCESS, SUCCESS_BG), "blue": (PRIMARY, PANEL),
-              "yellow": ("#7A4D00", "#FDF3DC"), "gray": (MUTED, HAIRLINE)}.get(color, (MUTED, HAIRLINE))
+              "yellow": (CAUTION, CAUTION_BG), "gray": (MUTED, HAIRLINE)}.get(color, (MUTED, HAIRLINE))
     return f'<span class="kl-badge" style="color:{fg};background:{bg}">{html.escape(label)}</span>'
 
 
@@ -331,16 +341,29 @@ def good(body: str):
     st.success(body, icon=":material/check_circle:")
 
 
-def verdict(text: str):
-    """Vonis train.py ('LEMAH — …', 'WASPADA — …', 'WAJAR — …') sebagai callout berwarna; teks tidak diubah."""
+def verdict(text: str, role: str | None = None):
+    """Vonis train.py ('LEMAH — …', 'WASPADA — …', 'WAJAR — …') sebagai callout berwarna; teks tidak diubah.
+    Pada dataset artefak/kontrol negatif, vonis WAJAR tidak diberi warna sukses (hijau): train.py hanya melihat
+    metrik, tidak tahu bahwa sinyalnya berasal dari susunan file. Teksnya tetap tampil apa adanya."""
     head, sep, rest = str(text).partition(" — ")
     body = f"**{head}** — {rest}" if sep else str(text)
     if head.startswith("LEMAH"):
         st.error(body, icon=":material/gpp_bad:")
     elif head.startswith("WASPADA"):
         st.warning(body, icon=":material/warning:")
+    elif role in CAUTION_ROLES:
+        st.info(f"Vonis otomatis `train.py`: {body}", icon=":material/info:")
     else:
         st.success(body, icon=":material/verified:")
+
+
+def dataset_caution(role: str | None, note: str | None):
+    """Peringatan peran dataset di halaman itu sendiri (bukan hanya di sidebar), dengan teks catatan apa adanya."""
+    if role not in CAUTION_ROLES:
+        return
+    label = ROLE.get(role, (humanize(role),))[0]
+    body = f"**{label}** — {note}" if note else f"**{label}**"
+    (st.error if role == "cautionary_artefact" else st.warning)(body, icon=":material/report:")
 
 
 # ---------------------------------------------------------------- tabel
@@ -359,9 +382,10 @@ def level_cell_style(code) -> str:
 
 def table(df: pd.DataFrame, columns: dict[str, Col], *, height: int | str = "auto", dim_rows=None,
           styles: dict | None = None):
-    """st.dataframe dengan label kolom Indonesia, format angka Indonesia, dan sel level berwarna."""
+    """st.dataframe dengan label kolom Indonesia, format angka Indonesia, dan sel level berwarna.
+    Sel kosong ditulis '—' (placeholder Streamlit; display value Styler tidak dipakai untuk nilai kosong)."""
     sty, config = styled_table(df, columns, dim_rows=dim_rows, styles=styles)
-    st.dataframe(sty, column_config=config, hide_index=True, width="stretch", height=height)
+    st.dataframe(sty, column_config=config, hide_index=True, width="stretch", height=height, placeholder="—")
 
 
 def styled_table(df: pd.DataFrame, columns: dict[str, Col], *, dim_rows=None, styles: dict | None = None):
@@ -397,7 +421,7 @@ def styled_table(df: pd.DataFrame, columns: dict[str, Col], *, dim_rows=None, st
         rest = [c for c in cols if c not in levels and c not in (styles or {})]   # sel bermakna tetap berwarna
         sty = sty.apply(lambda r: [f"background-color: {HAIRLINE}; color: {MUTED}" if dim.iloc[r.name] else ""
                                    for _ in r], axis=1, subset=rest)
-    numeric = {"int", "dec2", "dec3", "dec4", "pct1", "pct2", "pctv"}
+    numeric = {"int", "dec2", "dec3", "dec4", "pct1", "pct2", "pctv", "num3"}
     config = {c: st.column_config.Column(columns[c].label, help=columns[c].help, width=columns[c].width,
                                          alignment="right" if columns[c].fmt in numeric else None)
               for c in cols}
@@ -412,7 +436,7 @@ TEMPLATE = go.layout.Template(layout=dict(
     font=dict(family=FONT, color=INK, size=13),
     title=dict(font=dict(family=FONT, color=INK, size=15, weight=700), x=0, xanchor="left", y=.98,
                yanchor="top", pad=dict(l=4)),
-    colorway=[PRIMARY, CHART_2, CHART_3, MUTED, "#E9B949"],
+    colorway=[PRIMARY, CHART_2, CHART_3, MUTED, LEVEL_COLOR["1"]],
     paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
     separators=",.",                       # koma desimal, titik ribuan
     xaxis=_AXIS, yaxis=_AXIS,

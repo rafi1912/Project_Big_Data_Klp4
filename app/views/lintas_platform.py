@@ -96,7 +96,7 @@ if len(cc):
     cc = cc[cc["auc"].notna()].copy()
     cc["nama"] = cc["dataset"].map(ui.analysis_name)
     fig = go.Figure()
-    palette = [ui.PRIMARY, ui.CHART_2, ui.CHART_3, ui.MUTED, "#E9B949"]
+    palette = [ui.PRIMARY, ui.CHART_2, ui.CHART_3, ui.MUTED, ui.LEVEL_COLOR["1"]]
     names = sorted(cc["nama"].unique(), key=lambda n: min(order.get(d, 99) for d in cc.loc[cc["nama"] == n, "dataset"]))
     for i, name in enumerate(names):
         sub = cc[cc["nama"] == name]
@@ -123,7 +123,7 @@ if len(ev):
     pv["jenis"] = pv["evidence_type"].map(lambda e: ui.EVIDENCE_NAME.get(e, ui.humanize(e)))
 
     def status_style(v):
-        return {"partial": "background-color: #FDF3DC; color: #7A4D00; font-weight: 600",
+        return {"partial": f"background-color: {ui.CAUTION_BG}; color: {ui.CAUTION}; font-weight: 600",
                 "present": f"background-color: {ui.SUCCESS_BG}; color: {ui.SUCCESS}; font-weight: 600"}.get(
             v, f"color: {ui.MUTED}")
 

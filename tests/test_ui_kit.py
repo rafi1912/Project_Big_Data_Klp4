@@ -38,6 +38,14 @@ def test_fmt_pct_scales_fractions_and_keeps_percent_values():
     assert ui.fmt_pct(float("nan")) == "—"
 
 
+def test_fmt_num_drops_needless_decimals():
+    assert ui.fmt_num(1131.0) == "1.131"
+    assert ui.fmt_num(49557935.0) == "49.557.935"
+    assert ui.fmt_num(0.6234) == "0,623"
+    assert ui.fmt_num(4483.1370) == "4.483,137"
+    assert ui.fmt_num(0.5) == "0,5" and ui.fmt_num(0) == "0" and ui.fmt_num(None) == "—"
+
+
 def test_fmt_signed_marks_direction():
     assert ui.fmt_signed(0.012) == "+0,012"
     assert ui.fmt_signed(-0.003) == "−0,003"
@@ -88,7 +96,7 @@ def test_level_text_meets_wcag_aa(code):
 
 @pytest.mark.parametrize("fg, bg", [
     (ui.PRIMARY, "#FFFFFF"), (ui.PRIMARY, ui.PANEL), (ui.MUTED, "#FFFFFF"), (ui.SUCCESS, ui.SUCCESS_BG),
-    (ui.DANGER, ui.DANGER_BG), ("#7A4D00", "#FDF3DC"), (ui.MUTED, ui.HAIRLINE)])
+    (ui.DANGER, ui.DANGER_BG), (ui.CAUTION, ui.CAUTION_BG), (ui.MUTED, ui.HAIRLINE)])
 def test_text_colours_meet_wcag_aa(fg, bg):
     assert _contrast(fg, bg) >= 4.5
 
