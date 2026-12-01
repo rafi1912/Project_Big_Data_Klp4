@@ -8,12 +8,12 @@ import pandas as pd
 import streamlit as st
 
 import common
-from load_mongo import DEMO_MARKER_ID, META_COLLECTION
+from pipeline.load_mongo import DEMO_MARKER_ID, META_COLLECTION
 
 START_CMD = "docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d"
 NO_PIPELINE = ("Belum ada hasil pipeline batch di MongoDB. Jalankan `bash run_all.sh` (memuat hasil ke MongoDB "
                "di langkah terakhir) atau `python scripts/seed_demo.py` untuk data demo.")
-NO_SYNTHESIS = ("Belum ada hasil sintesis di MongoDB. Jalankan pipeline analisis lalu `python src/synthesis.py`, "
+NO_SYNTHESIS = ("Belum ada hasil sintesis di MongoDB. Jalankan pipeline analisis lalu `python src/analysis/synthesis.py`, "
                 "atau `python scripts/seed_demo.py` untuk data demo.")
 DATASET_KEY = "dataset"          # session_state: dataset pipeline yang dipilih di sidebar
 

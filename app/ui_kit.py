@@ -176,7 +176,7 @@ def humanize(key) -> str:
 
 def feature_label(name) -> str:
     """Nama fitur untuk grafik: akhiran tahap Spark ML (`__i` Imputer, `__x` StringIndexer, `__o` OneHotEncoder,
-    lihat src/train.py) dibuang, garis bawah jadi spasi: 'tweet_words__i' -> 'tweet words'."""
+    lihat src/pipeline/train.py) dibuang, garis bawah jadi spasi: 'tweet_words__i' -> 'tweet words'."""
     base, _, rest = str(name).partition("__")
     extra = rest[1:].strip("_") if rest[:1] in ("i", "o", "x") else rest
     return base.replace("_", " ") + (f" = {extra}" if extra else "")
@@ -213,7 +213,7 @@ def level_label(code, name: str | None = None) -> str:
 
 
 # ---------------------------------------------------------------- urutan antrean tanpa skor model
-# Tier review TikTok dari yang paling mendesak, mengikuti urutan aturan tier() di src/tiktok_pipeline.py.
+# Tier review TikTok dari yang paling mendesak, mengikuti urutan aturan tier() di src/analysis/tiktok_pipeline.py.
 TIKTOK_TIER_ORDER = ["priority_review", "secondary_context", "weak_signal_only", "no_indicator_fired",
                      "behaviour_not_assessable"]
 

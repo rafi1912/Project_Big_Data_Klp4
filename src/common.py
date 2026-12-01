@@ -6,7 +6,7 @@ helper jalur analisis, dan koneksi MongoDB.
 scoring identik (mencegah training-serving skew).
 
 Helper jalur analisis (stratified_split, evaluate_binary, importance_table, save_metrics, ...)
-dipakai oleh src/*_pipeline.py dan synthesis.py supaya split, metrik dan format keluaran sama untuk
+dipakai oleh src/analysis/*_pipeline.py dan synthesis.py supaya split, metrik dan format keluaran sama untuk
 setiap platform. Semua path diambil dari `paths` di config.yaml.
 """
 import json
@@ -50,7 +50,7 @@ def landing_path(key: str, cfg: dict | None = None) -> Path:
     return path_of(cfg or load_config(), "landing", key)
 
 
-# ---- Zona jalur analisis (src/*_pipeline.py, synthesis.py), diambil dari config.yaml `paths`.
+# ---- Zona jalur analisis (src/analysis/*_pipeline.py, synthesis.py), diambil dari config.yaml `paths`.
 # Sengaja terpisah dari data/bronze|silver|gold/<key> supaya tidak menimpa keluaran pipeline Rafi.
 _PATHS = load_config()["paths"]
 PROJECT_ROOT = ROOT

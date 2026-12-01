@@ -11,4 +11,4 @@
   berdampingan (`name_concept_doc`). Level 3–4 butuh bukti koordinasi yang tidak ada di dataset mana pun,
   jadi tidak pernah diberikan. Tidak ada aksi otomatis.
 - Konsekuensi: setiap tampilan level (MongoDB, Power BI, dashboard) membawa kedua nama; ambang ditentukan
-  dengan cross-fitting dan evidence gate (`src/synthesis.py`).
+  dengan cross-fitting dan evidence gate (`src/analysis/synthesis.py`).

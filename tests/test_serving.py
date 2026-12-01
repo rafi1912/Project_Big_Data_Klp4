@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 import common
-import load_mongo
+from pipeline import load_mongo
 
 pytest.importorskip("scipy")
 

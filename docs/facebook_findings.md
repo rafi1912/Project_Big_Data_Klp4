@@ -1,7 +1,7 @@
 # Facebook track: findings
 
 Group "Penyayang Claude", Teknologi Big Data, SV IPB University.
-Pipeline: `src/facebook_pipeline.py`, with shared helpers in `src/profile_tracks_utils.py`.
+Pipeline: `src/analysis/facebook_pipeline.py`, with shared helpers in `src/analysis/profile_tracks_utils.py`.
 Numbers: `outputs/metrics/facebook.json`. Per-account scores: `outputs/predictions/facebook_scored.csv`.
 Both files are generated locally by the pipeline and are **not committed**: the metrics file contains
 row-level profile ids and the scores are per account (docs/adr/0007).
@@ -329,7 +329,7 @@ the model is right and the dataset is wrong. A moderator, not the model, has to 
 
 ```bash
 # dari root repo; Java 17 di PATH atau JAVA_HOME di-set (lihat README)
-python src/facebook_pipeline.py      # ~3 min: audits, 50-fold CV, 20-seed lottery
+python src/analysis/facebook_pipeline.py      # ~3 min: audits, 50-fold CV, 20-seed lottery
 ```
 
 Figures: [`outputs/figures/facebook_confusion_matrix.png`](../outputs/figures/facebook_confusion_matrix.png), `facebook_feature_importance.png`,

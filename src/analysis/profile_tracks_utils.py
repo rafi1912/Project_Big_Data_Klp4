@@ -20,12 +20,15 @@ Every metric that is reported as *the* metric of a fold or a split comes from
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 from typing import Iterable
 
 import numpy as np
 import pandas as pd
 
-import common
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+import common  # noqa: E402
 
 SEED = common.RANDOM_SEED
 

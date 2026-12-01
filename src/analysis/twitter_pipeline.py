@@ -26,8 +26,8 @@ data/landing/twitter_human_bots/twitter_human_bots_dataset.csv (scripts/download
 
 Run from the repo root (Java 17 on PATH or JAVA_HOME set):
 
-    python src/twitter_pipeline.py                  # both datasets
-    python src/twitter_pipeline.py --dataset real   # one of them
+    python src/analysis/twitter_pipeline.py                  # both datasets
+    python src/analysis/twitter_pipeline.py --dataset real   # one of them
 
 Outputs (track names ``twitter_synthetic`` and ``twitter_real``):
     outputs/metrics/<track>.json, outputs/predictions/<track>_scored.csv,
@@ -45,7 +45,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
 import common  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -768,7 +768,7 @@ def run_synthetic(spark) -> dict:
     import json
     validation["faker_provenance_check"] = (
         json.loads(faker_json.read_text()) if faker_json.exists()
-        else "not run - see src/twitter_faker_check.py (needs the Faker library)")
+        else "not run - see src/analysis/twitter_faker_check.py (needs the Faker library)")
 
     train, test = common.stratified_split(df, label_col="label")
     n_train, n_test = train.count(), test.count()

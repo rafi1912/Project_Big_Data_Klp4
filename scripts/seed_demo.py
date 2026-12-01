@@ -12,7 +12,7 @@ Yang dimuat — semuanya sudah ada di repo dan TIDAK berisi identitas akun nyata
 Yang TIDAK ada di demo: hasil pipeline batch untuk dataset nyata, antrean moderator untuk akun nyata,
 dan skor streaming selain dataset sintetis. Itu hanya muncul setelah run lengkap (lihat README).
 Database diberi penanda (`meta`/`demo_seed`) sehingga dashboard menampilkan banner "Mode demo" di setiap
-halaman; src/load_mongo.py dan src/synthesis.py menghapus penanda itu saat memuat hasil run lengkap.
+halaman; src/pipeline/load_mongo.py dan src/analysis/synthesis.py menghapus penanda itu saat memuat hasil run lengkap.
 
   python scripts/seed_demo.py            # database harus kosong
   python scripts/seed_demo.py --reset    # HAPUS seluruh database MONGO_DB lalu isi demo
@@ -29,7 +29,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import common  # noqa: E402
-import load_mongo  # noqa: E402
+from pipeline import load_mongo  # noqa: E402
 
 DEMO_KEY = "twitter_bot_detection"
 SNAPSHOT = ROOT / "demo" / "analysis_aggregates.json"
@@ -43,7 +43,7 @@ DEMO_CONTENTS = [
 def demo_levels(y: np.ndarray, s: np.ndarray) -> tuple[np.ndarray, dict]:
     """Level risiko dengan aturan synthesis.py: ambang dari bagian lain (cross-fitting), lalu evidence
     gate (batas bawah Wilson precision Level>=2 harus > base rate). Gate gagal -> semua NA."""
-    import synthesis as syn
+    from analysis import synthesis as syn
     fold = syn.stratified_halves(y)
     lvl = np.empty(len(y), dtype=int)
     for f in (0, 1):
@@ -58,7 +58,7 @@ def demo_levels(y: np.ndarray, s: np.ndarray) -> tuple[np.ndarray, dict]:
 
 
 def demo_accounts(pred: pd.DataFrame) -> tuple[list, dict]:
-    import synthesis as syn
+    from analysis import synthesis as syn
     y = pred["label"].to_numpy().astype(int)
     s = pred["prob_bot"].to_numpy().astype(float)
     lvl, gate = demo_levels(y, s)
@@ -85,7 +85,7 @@ def demo_accounts(pred: pd.DataFrame) -> tuple[list, dict]:
 
 def write_demo_marker(db):
     """Tandai database sebagai demo; dashboard lalu menampilkan banner di setiap halaman. Pemuat run
-    lengkap (src/load_mongo.py, src/synthesis.py) menghapus penanda ini."""
+    lengkap (src/pipeline/load_mongo.py, src/analysis/synthesis.py) menghapus penanda ini."""
     db[load_mongo.META_COLLECTION].replace_one(
         {"_id": load_mongo.DEMO_MARKER_ID},
         {"_id": load_mongo.DEMO_MARKER_ID, "mode": "demo", "seeded_at": datetime.now(timezone.utc),

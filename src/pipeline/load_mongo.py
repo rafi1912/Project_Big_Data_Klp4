@@ -17,17 +17,19 @@ Idempoten: dokumen lama dataset yang sama dihapus lalu ditulis ulang. Skor strea
 (`stream_scores`) ditulis langsung oleh stream.py. Pemuatan ini juga menghapus penanda database demo
 (`meta`/`demo_seed`, ditulis scripts/seed_demo.py), karena isinya sekarang hasil run sungguhan.
 
-  python load_mongo.py                    # semua dataset yang sudah punya hasil
-  python load_mongo.py facebook_spam      # satu dataset
+  python src/pipeline/load_mongo.py                    # semua dataset yang sudah punya hasil
+  python src/pipeline/load_mongo.py facebook_spam      # satu dataset
 """
 import json
 import math
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-import common
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+import common  # noqa: E402
 
 COLLECTIONS = ["pipeline_datasets", "pipeline_ingest_manifests", "pipeline_dq", "pipeline_metrics",
                "pipeline_roc", "pipeline_feature_importance", "pipeline_feature_stats",
@@ -123,7 +125,7 @@ def connect():
     except Exception as e:
         raise SystemExit(f"[load_mongo] MongoDB tidak terjangkau ({type(e).__name__}: {str(e)[:120]}).\n"
                          "  Nyalakan dari root repo: docker compose -f deploy/mongodb/docker-compose.yml "
-                         "--env-file .env up -d\n  lalu ulangi: cd src && python load_mongo.py")
+                         "--env-file .env up -d\n  lalu ulangi: python src/pipeline/load_mongo.py")
     return client, db
 
 

@@ -1,8 +1,8 @@
 # Lapisan penyajian: MongoDB + tabel Power BI
 
 Group "Penyayang Claude", Teknologi Big Data, SV IPB University.
-Koleksi analisis dibuat oleh `src/synthesis.py`, koleksi pipeline operasional oleh `src/load_mongo.py` dan
-`src/stream.py`. Ringkasan hasil verifikasi ada di [FINAL_REPORT.md](FINAL_REPORT.md) §9.
+Koleksi analisis dibuat oleh `src/analysis/synthesis.py`, koleksi pipeline operasional oleh `src/pipeline/load_mongo.py` dan
+`src/pipeline/stream.py`. Ringkasan hasil verifikasi ada di [FINAL_REPORT.md](FINAL_REPORT.md) §9.
 
 Arsitektur Worksheet 2: Kaggle → batch ingest → data lake (raw CSV, curated Parquet) → Spark →
 Spark MLlib → **MongoDB** → **Power BI**. Dua komponen terakhir sebelumnya belum ada. Dokumen ini
@@ -39,8 +39,8 @@ Mengisi ulang koleksi analisis (idempoten: setiap koleksi di-drop lalu ditulis u
 operasional:
 
 ```bash
-python src/synthesis.py          # koleksi analisis (§2)
-cd src && python load_mongo.py   # koleksi pipeline_* (§2.3); juga dijalankan otomatis oleh run_all.sh
+python src/analysis/synthesis.py    # koleksi analisis (§2)
+python src/pipeline/load_mongo.py   # koleksi pipeline_* (§2.3); juga dijalankan otomatis oleh run_all.sh
 ```
 
 ### Connection string
@@ -135,7 +135,7 @@ docker compose -f deploy/mongodb/docker-compose.yml --env-file .env exec mongo \
   `lr_coefficient_per_sd_same_coding`, `lr_direction`, `facebook_caveat`, `tiktok_status`.
 - `coordination_evidence`: `dataset`, `evidence_type`, `status` (`available`/`partial`/`absent`), `note`.
 
-### 2.3 Koleksi pipeline operasional (`src/load_mongo.py`, `src/stream.py`)
+### 2.3 Koleksi pipeline operasional (`src/pipeline/load_mongo.py`, `src/pipeline/stream.py`)
 
 Ditulis oleh `run_all.sh` (langkah terakhir) dan `stream.py`. Satu dokumen per baris; setiap dokumen
 membawa `dataset` (kunci di `config.yaml`), dan pemuatan ulang hanya mengganti dokumen dataset itu.
@@ -152,7 +152,7 @@ membawa `dataset` (kunci di `config.yaml`), dan pemuatan ulang hanya mengganti d
 | `pipeline_monthly_counts` | satu (bulan, label) | `data/gold/<ds>/monthly_counts.csv` |
 | `pipeline_eda_sample` | satu baris sampel EDA, **tanpa** `record_id`/`username_ref` | `data/gold/<ds>/eda_sample.parquet` |
 | `pipeline_test_predictions` | satu akun data uji: skor dan prediksi | `data/gold/<ds>/test_predictions.parquet` |
-| `stream_scores` | satu akun yang diberi skor di satu micro-batch | `src/stream.py` (`foreachBatch`) |
+| `stream_scores` | satu akun yang diberi skor di satu micro-batch | `src/pipeline/stream.py` (`foreachBatch`) |
 
 Dashboard Streamlit membaca koleksi-koleksi ini dan koleksi analisis di §2; tidak ada file yang dibaca
 langsung. `scripts/seed_demo.py` mengisi database kosong dengan data demo tanpa identitas akun nyata.

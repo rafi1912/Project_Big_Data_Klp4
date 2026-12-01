@@ -1,7 +1,7 @@
 # Instagram track: findings
 
 Group "Penyayang Claude", Teknologi Big Data, SV IPB University.
-Pipeline: `src/instagram_pipeline.py`, with shared helpers in `src/profile_tracks_utils.py`.
+Pipeline: `src/analysis/instagram_pipeline.py`, with shared helpers in `src/analysis/profile_tracks_utils.py`.
 Numbers: `outputs/metrics/instagram.json`. Per-account scores: `outputs/predictions/instagram_scored.csv`.
 Both files are generated locally by the pipeline and are **not committed**: the metrics file contains
 file-row handles and the scores are per account (docs/adr/0007).
@@ -245,7 +245,7 @@ sample, which we cannot quantify.
 
 ```bash
 # dari root repo; Java 17 di PATH atau JAVA_HOME di-set (lihat README)
-python src/instagram_pipeline.py      # ~5 min: 50-fold CV, 20-seed lottery, learning curve
+python src/analysis/instagram_pipeline.py      # ~5 min: 50-fold CV, 20-seed lottery, learning curve
 ```
 
 Figures: [`outputs/figures/instagram_confusion_matrix.png`](../outputs/figures/instagram_confusion_matrix.png), `instagram_feature_importance.png`,

@@ -2,9 +2,9 @@
 
 Kelompok "Penyayang Claude" · Teknologi Big Data, SV IPB University.
 
-Aturan di bawah dipakai oleh **semua** pipeline analisis per platform (`src/twitter_pipeline.py`,
-`src/instagram_pipeline.py`, `src/facebook_pipeline.py`, `src/tiktok_pipeline.py`) dan oleh sintesis
-lintas platform (`src/synthesis.py`), supaya hasilnya dapat dibandingkan. Aturan ini berasal dari
+Aturan di bawah dipakai oleh **semua** pipeline analisis per platform (`src/analysis/twitter_pipeline.py`,
+`src/analysis/instagram_pipeline.py`, `src/analysis/facebook_pipeline.py`, `src/analysis/tiktok_pipeline.py`) dan oleh sintesis
+lintas platform (`src/analysis/synthesis.py`), supaya hasilnya dapat dibandingkan. Aturan ini berasal dari
 catatan dosen dan dokumen konsep kelompok. Helper bersama ada di `src/common.py`
 (`stratified_split`, `evaluate_binary`, `importance_table`, `save_metrics`).
 

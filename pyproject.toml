@@ -11,4 +11,4 @@ select = ["E9", "F"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src"]   # src/ = akar impor: `common`, `pipeline.*`, `analysis.*`

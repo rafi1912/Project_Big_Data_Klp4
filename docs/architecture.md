@@ -38,10 +38,10 @@ flowchart LR
 | Komponen | Kode | Keluaran | Di-commit? |
 |---|---|---|---|
 | Unduh data | `scripts/download_datasets.py` | `data/landing/<kunci>/` | tidak |
-| Pipeline operasional | `src/ingest.py`, `process.py`, `train.py`, `stream.py`, `simulate_feed.py` | `data/{bronze,silver,gold}/<kunci>/`, `models/`, `reports/<kunci>/` | tidak (kecuali demo sintetis `twitter_bot_detection`) |
-| Pipeline analisis | `src/*_pipeline.py`, `src/profile_tracks_utils.py`, `src/twitter_faker_check.py` | `outputs/metrics/`, `outputs/figures/`, `outputs/predictions/` | metrik & gambar tanpa identitas: ya; prediksi per akun: tidak |
-| Sintesis | `src/synthesis.py` | `data/curated/`, MongoDB, `outputs/powerbi/` | tidak (berisi baris per akun) |
-| Penyajian | `src/load_mongo.py`, `deploy/mongodb/docker-compose.yml` | koleksi MongoDB | — |
+| Pipeline operasional | `src/pipeline/ingest.py`, `process.py`, `train.py`, `stream.py`, `simulate_feed.py` | `data/{bronze,silver,gold}/<kunci>/`, `models/`, `reports/<kunci>/` | tidak (kecuali demo sintetis `twitter_bot_detection`) |
+| Pipeline analisis | `src/analysis/*_pipeline.py`, `src/analysis/profile_tracks_utils.py`, `src/analysis/twitter_faker_check.py` | `outputs/metrics/`, `outputs/figures/`, `outputs/predictions/` | metrik & gambar tanpa identitas: ya; prediksi per akun: tidak |
+| Sintesis | `src/analysis/synthesis.py` | `data/curated/`, MongoDB, `outputs/powerbi/` | tidak (berisi baris per akun) |
+| Penyajian | `src/pipeline/load_mongo.py`, `deploy/mongodb/docker-compose.yml` | koleksi MongoDB | — |
 | Dashboard | `app/streamlit_app.py`, `app/views/`, `app/ui_kit.py`, `app/dash_data.py`, `scripts/seed_demo.py` | — | — |
 
 Kedua jalur membaca file mentah yang **sama** di `data/landing/` dan menulis ke zona yang **berbeda**

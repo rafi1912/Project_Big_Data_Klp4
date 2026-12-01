@@ -4,7 +4,7 @@
 - Konteks: `goyaladi/twitter-bot-detection-dataset` (50.000 baris) adalah dataset X yang disebut di
   Worksheet 2–3. Kosakata kolom `Tweet` persis 971 kata daftar `lorem` milik library Faker (en_US),
   setiap kolom numerik terdistribusi seragam, dan setiap model berakhir di ROC-AUC ≈ 0,50
-  (`src/twitter_faker_check.py`, `outputs/metrics/twitter_synthetic*.json`). Data ini dibangkitkan,
+  (`src/analysis/twitter_faker_check.py`, `outputs/metrics/twitter_synthetic*.json`). Data ini dibangkitkan,
   bukan dikumpulkan.
 - Keputusan: dataset ini **tidak dibuang** dan **tidak dilaporkan sebagai kemampuan deteksi**. Ia
   dijalankan dengan prosedur yang sama persis seperti dataset nyata sebagai **kontrol negatif**: bukti

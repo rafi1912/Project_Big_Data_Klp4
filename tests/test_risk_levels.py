@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("scipy")
-import synthesis as syn  # noqa: E402
+from analysis import synthesis as syn  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

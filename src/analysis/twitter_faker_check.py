@@ -8,7 +8,7 @@ embeds in the synthetic dataset's `dataset_validation` block when present.
 
 Faker is listed in requirements.txt. Run from the repo root:
 
-    python src/twitter_faker_check.py
+    python src/analysis/twitter_faker_check.py
 
 An optional first argument adds a directory to sys.path (e.g. a Faker
 installed with pip --target) for environments without Faker.
@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
 import common  # noqa: E402
 
 import pandas as pd  # noqa: E402

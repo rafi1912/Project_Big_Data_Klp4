@@ -15,4 +15,6 @@
     (`data/{bronze,silver,gold}` vs `data/curated` + `outputs/`).
 - Konsekuensi: angka dashboard halaman "Model & Evaluasi" (jalur operasional) bisa berbeda sedikit dari
   laporan (jalur analisis); README dan laporan menyebutkan ini. Jalur analisis memanggil `get_spark`
-  dengan `cores=3` eksplisit agar partisi (dan split ber-seed) sama dengan run acuan.
+  dengan `cores=3` eksplisit agar partisi (dan split ber-seed) sama dengan run acuan. Kode kedua jalur
+  dipisah per folder, `src/pipeline/` (operasional) dan `src/analysis/` (analisis), dengan `src/common.py`
+  tetap di `src/` sebagai modul bersama.

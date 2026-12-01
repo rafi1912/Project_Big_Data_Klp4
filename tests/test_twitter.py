@@ -6,8 +6,8 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("sklearn")
-import twitter_faker_check as fc  # noqa: E402
-import twitter_pipeline as tp  # noqa: E402
+from analysis import twitter_faker_check as fc  # noqa: E402
+from analysis import twitter_pipeline as tp  # noqa: E402
 
 
 def test_wilson_ci_brackets_the_proportion():

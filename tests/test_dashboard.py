@@ -157,7 +157,7 @@ def test_unreachable_mongodb_stops_with_start_command(demo_db, monkeypatch):
 def test_full_load_removes_the_demo_banner(demo_db):
     """Pemuat run lengkap (load_mongo.py, dipanggil run_all.sh) menghapus penanda demo. Harus test terakhir:
     database sementara ini tidak lagi berstatus demo sesudahnya."""
-    import load_mongo
+    from pipeline import load_mongo
     from pymongo import MongoClient
 
     db = MongoClient(common.mongo_uri(), serverSelectionTimeoutMS=1500)[TEST_DB]

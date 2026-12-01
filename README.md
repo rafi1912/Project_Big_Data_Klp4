@@ -39,9 +39,9 @@ cp .env.example .env && chmod 600 .env  # isi user/password MongoDB
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d    # MongoDB (lihat di bawah)
 python scripts/download_datasets.py     # unduh ke data/landing/<kunci>/ (butuh kaggle.json), ATAU taruh CSV manual
 bash run_all.sh                         # ingest → process → train → muat hasil ke MongoDB
-cd src && python simulate_feed.py twitter_bot_detection --reset --batches 5 --size 200 --interval 3 &
-python stream.py twitter_bot_detection  # skor micro-batch → MongoDB stream_scores (--once: proses lalu berhenti)
-cd .. && streamlit run app/streamlit_app.py
+python src/pipeline/simulate_feed.py twitter_bot_detection --reset --batches 5 --size 200 --interval 3 &
+python src/pipeline/stream.py twitter_bot_detection  # skor micro-batch → MongoDB stream_scores (--once: proses lalu berhenti)
+streamlit run app/streamlit_app.py
 ```
 Tanpa Kaggle dan tanpa Spark, dashboard tetap bisa dibuka dengan data demo (lihat *Dashboard*):
 `python scripts/seed_demo.py`.
@@ -62,7 +62,7 @@ dideteksi otomatis jika `label_column: null`; nilai asli label dicatat di dashbo
   `twitter_human_bots` (`c0` = indeks baris tanpa nama, `split` = pembagian buatan penyusun dataset).
   Bronze tidak berubah; cukup ulangi processing dan training:
   ```bash
-  cd src && python process.py && python train.py
+  python src/pipeline/process.py && python src/pipeline/train.py
   ```
 
 ## Dua jalur pemodelan (penting dibaca sebelum mengutip angka)
@@ -98,26 +98,26 @@ ke `outputs/` (metrik JSON, gambar) serta `outputs/predictions/` (skor per akun,
 
 | Skrip | Dataset (`data/landing/…`) | Keluaran utama |
 |---|---|---|
-| `src/twitter_faker_check.py` | `twitter_bot_detection` | `outputs/metrics/twitter_synthetic_faker_check.json` (bukti dataset sintetis) |
-| `src/twitter_pipeline.py` | `twitter_bot_detection` (kontrol negatif), `twitter_human_bots` (hasil utama X) | `outputs/metrics/twitter_{synthetic,real}.json`, gambar `outputs/figures/twitter_*.png` |
-| `src/instagram_pipeline.py` | `instagram_fake_spammer` (`train.csv` + `test.csv`, digabung lalu di-split ulang) | `outputs/metrics/instagram.json`, `outputs/figures/instagram_*.png` |
-| `src/facebook_pipeline.py` | `facebook_spam` (kasus peringatan: file urut per label) | `outputs/metrics/facebook.json`, `outputs/figures/facebook_*.png` |
-| `src/tiktok_pipeline.py` | `tiktok_videos` (blok `unlabelled_datasets`, **tanpa label**) | `outputs/metrics/tiktok.json`, `outputs/figures/tiktok_*.png`; profil per author di `outputs/predictions/` |
-| `src/synthesis.py` | keluaran keempat track di atas | perbandingan lintas platform, **level risiko 0–4**, tabel per akun ke `data/curated/` + **MongoDB**, ekspor CSV Power BI ke `outputs/powerbi/` |
+| `src/analysis/twitter_faker_check.py` | `twitter_bot_detection` | `outputs/metrics/twitter_synthetic_faker_check.json` (bukti dataset sintetis) |
+| `src/analysis/twitter_pipeline.py` | `twitter_bot_detection` (kontrol negatif), `twitter_human_bots` (hasil utama X) | `outputs/metrics/twitter_{synthetic,real}.json`, gambar `outputs/figures/twitter_*.png` |
+| `src/analysis/instagram_pipeline.py` | `instagram_fake_spammer` (`train.csv` + `test.csv`, digabung lalu di-split ulang) | `outputs/metrics/instagram.json`, `outputs/figures/instagram_*.png` |
+| `src/analysis/facebook_pipeline.py` | `facebook_spam` (kasus peringatan: file urut per label) | `outputs/metrics/facebook.json`, `outputs/figures/facebook_*.png` |
+| `src/analysis/tiktok_pipeline.py` | `tiktok_videos` (blok `unlabelled_datasets`, **tanpa label**) | `outputs/metrics/tiktok.json`, `outputs/figures/tiktok_*.png`; profil per author di `outputs/predictions/` |
+| `src/analysis/synthesis.py` | keluaran keempat track di atas | perbandingan lintas platform, **level risiko 0–4**, tabel per akun ke `data/curated/` + **MongoDB**, ekspor CSV Power BI ke `outputs/powerbi/` |
 
 ```bash
-python src/twitter_faker_check.py          # beberapa detik, tanpa Spark
-python src/twitter_pipeline.py             # ±18 menit (CV 3-fold Random Forest pada 37 ribu akun)
-python src/twitter_pipeline.py --dataset real
-python src/instagram_pipeline.py           # ±4,5 menit (CV berulang, split lottery, learning curve)
-python src/facebook_pipeline.py            # ±3 menit
-python src/tiktok_pipeline.py              # <1 menit; jalankan SETELAH track lain (membaca metriknya)
-python src/synthesis.py                    # ±1 menit; butuh MongoDB (lihat di bawah) atau --skip-mongo
+python src/analysis/twitter_faker_check.py          # beberapa detik, tanpa Spark
+python src/analysis/twitter_pipeline.py             # ±18 menit (CV 3-fold Random Forest pada 37 ribu akun)
+python src/analysis/twitter_pipeline.py --dataset real
+python src/analysis/instagram_pipeline.py           # ±4,5 menit (CV berulang, split lottery, learning curve)
+python src/analysis/facebook_pipeline.py            # ±3 menit
+python src/analysis/tiktok_pipeline.py              # <1 menit; jalankan SETELAH track lain (membaca metriknya)
+python src/analysis/synthesis.py                    # ±1 menit; butuh MongoDB (lihat di bawah) atau --skip-mongo
 ```
 Prosedurnya sama untuk setiap dataset: split berstrata 80:20 (seed 42), bobot kelas dari data latih,
 CV 3-fold di dalam data latih, Random Forest (model utama) dan Logistic Regression (baseline), lalu
 satu kali evaluasi di data uji terhadap baseline kelas mayoritas.
-Instagram dan Facebook berbagi definisi model di `src/profile_tracks_utils.py`; karena datanya kecil
+Instagram dan Facebook berbagi definisi model di `src/analysis/profile_tracks_utils.py`; karena datanya kecil
 (696 dan 600 akun), keduanya juga melaporkan CV berulang di dalam data latih dan interval bootstrap.
 
 TikTok berbeda: datanya **tidak berlabel**, jadi tidak ada classifier dan tidak ada akurasi. Pipeline
@@ -134,7 +134,7 @@ cp .env.example .env          # lalu isi user/password (jangan di-commit)
 chmod 600 .env
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d     # nyalakan
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env ps        # status (healthy)
-python src/synthesis.py                                                       # isi koleksi + verifikasi
+python src/analysis/synthesis.py                                                       # isi koleksi + verifikasi
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env down      # matikan (data tetap)
 docker compose -f deploy/mongodb/docker-compose.yml --env-file .env down -v   # matikan + hapus data
 ```
@@ -168,12 +168,12 @@ memanggil layanan luar.
 
 | Halaman | Koleksi MongoDB | Diisi oleh |
 |---|---|---|
-| Arsitektur & Data Lake | `pipeline_ingest_manifests`, `pipeline_datasets`, jumlah dokumen tiap koleksi | `run_all.sh` → `src/load_mongo.py` |
-| Kualitas Data, EDA, Model & Evaluasi | `pipeline_dq`, `pipeline_eda_sample`, `pipeline_feature_stats`, `pipeline_monthly_counts`, `pipeline_metrics`, `pipeline_roc`, `pipeline_feature_importance`, `pipeline_test_predictions` | `src/load_mongo.py` |
-| Streaming (simulasi) | `stream_scores` | `src/stream.py` (setiap micro-batch) |
-| Antrean Review Moderator | `account_scores` (filter dataset + level risiko; precision di atas ambang vs base rate bila ada label) | `src/synthesis.py` |
-| Level Risiko | `risk_level_definitions`, `risk_level_summary`, agregasi `account_scores` | `src/synthesis.py` |
-| Perbandingan Lintas Platform | `datasets`, `model_metrics`, `concept_comparison`, `coordination_evidence` | `src/synthesis.py` |
+| Arsitektur & Data Lake | `pipeline_ingest_manifests`, `pipeline_datasets`, jumlah dokumen tiap koleksi | `run_all.sh` → `src/pipeline/load_mongo.py` |
+| Kualitas Data, EDA, Model & Evaluasi | `pipeline_dq`, `pipeline_eda_sample`, `pipeline_feature_stats`, `pipeline_monthly_counts`, `pipeline_metrics`, `pipeline_roc`, `pipeline_feature_importance`, `pipeline_test_predictions` | `src/pipeline/load_mongo.py` |
+| Streaming (simulasi) | `stream_scores` | `src/pipeline/stream.py` (setiap micro-batch) |
+| Antrean Review Moderator | `account_scores` (filter dataset + level risiko; precision di atas ambang vs base rate bila ada label) | `src/analysis/synthesis.py` |
+| Level Risiko | `risk_level_definitions`, `risk_level_summary`, agregasi `account_scores` | `src/analysis/synthesis.py` |
+| Perbandingan Lintas Platform | `datasets`, `model_metrics`, `concept_comparison`, `coordination_evidence` | `src/analysis/synthesis.py` |
 
 **Data demo** (`python scripts/seed_demo.py`, butuh database kosong; `--reset` menghapus isi database
 `MONGO_DB` dulu) memuat hanya data tanpa identitas akun nyata:
@@ -190,8 +190,8 @@ antrean moderator untuk akun nyata (X, Instagram, Facebook, TikTok) dan skor str
 
 Database demo diberi penanda (koleksi `meta`, dokumen `demo_seed`): selama penanda itu ada, **setiap
 halaman diawali banner "Mode demo"**, sehingga jumlah baris di halaman Arsitektur terbaca sebagai jumlah
-data demo, bukan sistem lengkap. `src/load_mongo.py` (langkah terakhir `run_all.sh`) dan
-`src/synthesis.py` menghapus penanda itu (beserta akun demo di `account_scores`) saat memuat hasil run lengkap.
+data demo, bukan sistem lengkap. `src/pipeline/load_mongo.py` (langkah terakhir `run_all.sh`) dan
+`src/analysis/synthesis.py` menghapus penanda itu (beserta akun demo di `account_scores`) saat memuat hasil run lengkap.
 
 ## Tangkapan layar dashboard
 Tangkapan layar di bawah diambil dalam **mode demo** (database diisi `python scripts/seed_demo.py`), **bukan**

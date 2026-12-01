@@ -8,18 +8,20 @@ Streamlit), dan tetap juga ke data/gold/stream_scores/<dataset>/ (parquet).
 Checkpoint baru (mis. setelah `simulate_feed.py --reset`) = skor streaming lama dataset itu di
 MongoDB ikut dihapus, sama seperti parquet-nya.
 
-  python stream.py <dataset> --once        # proses semua file yang ada lalu berhenti
-  python stream.py <dataset>               # jalan terus (Ctrl+C untuk berhenti)
-  python stream.py <dataset> --no-mongo    # parquet saja, tanpa MongoDB
+  python src/pipeline/stream.py <dataset> --once        # proses semua file yang ada lalu berhenti
+  python src/pipeline/stream.py <dataset>               # jalan terus (Ctrl+C untuk berhenti)
+  python src/pipeline/stream.py <dataset> --no-mongo    # parquet saja, tanpa MongoDB
 """
-import argparse, json
+import argparse, json, sys
+from pathlib import Path
 
 from pyspark.ml import PipelineModel
 from pyspark.ml.functions import vector_to_array
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
-from common import get_mongo, get_spark, load_config, path_of, report_dir, standardize
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/: common, pipeline.*, analysis.*
+from common import get_mongo, get_spark, load_config, path_of, report_dir, standardize  # noqa: E402
 
 START_CMD = "docker compose -f deploy/mongodb/docker-compose.yml --env-file .env up -d"
 

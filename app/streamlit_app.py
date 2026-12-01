@@ -2,8 +2,8 @@
 Jalankan:  streamlit run app/streamlit_app.py
 
 Dashboard HANYA membaca MongoDB (Spark -> MongoDB -> dashboard). Isinya ditulis oleh
-src/load_mongo.py (hasil ingest/process/train, dipanggil run_all.sh), src/stream.py (skor streaming),
-src/synthesis.py (level risiko & perbandingan lintas platform), atau scripts/seed_demo.py (demo).
+src/pipeline/load_mongo.py (hasil ingest/process/train, dipanggil run_all.sh), src/pipeline/stream.py (skor streaming),
+src/analysis/synthesis.py (level risiko & perbandingan lintas platform), atau scripts/seed_demo.py (demo).
 Tidak ada cadangan berupa file: bila MongoDB tidak terjangkau, halaman berhenti dengan instruksi.
 Database yang diisi seed_demo.py bertanda `meta`/`demo_seed`: setiap halaman lalu diawali banner "Mode demo".
 
@@ -35,7 +35,7 @@ except Exception as e:                    # noqa: BLE001 - pesan apa pun, tangga
              "dan tidak memakai file hasil sebagai cadangan. Nyalakan MongoDB dari root repo:\n\n"
              f"```bash\n{dd.START_CMD}\n```\n\nPastikan `.env` berisi user/password yang sama (lihat `.env.example`), "
              "lalu isi datanya: `python scripts/seed_demo.py` (demo tanpa Kaggle) atau jalur lengkap "
-             "(`bash run_all.sh`, pipeline analisis, `python src/synthesis.py`).", icon=":material/cloud_off:")
+             "(`bash run_all.sh`, pipeline analisis, `python src/analysis/synthesis.py`).", icon=":material/cloud_off:")
     st.stop()
 
 demo = dd.demo_marker()
@@ -49,7 +49,7 @@ if demo:                                  # banner di atas SETIAP halaman selama
     with st.expander("Data nyata belum tampil di mode demo · langkah run lengkap", icon=":material/terminal:"):
         st.markdown("Hasil batch dataset nyata, antrean moderator untuk akun nyata, dan skor streaming dataset lain "
                     "baru muncul setelah run lengkap: `python scripts/download_datasets.py` → `bash run_all.sh` → "
-                    "pipeline analisis (`src/*_pipeline.py`) → `python src/synthesis.py` (lihat README).")
+                    "pipeline analisis (`src/analysis/*_pipeline.py`) → `python src/analysis/synthesis.py` (lihat README).")
 
 # ---------------------------------------------------------------- navigasi berkelompok
 pages, groups = {}, {}

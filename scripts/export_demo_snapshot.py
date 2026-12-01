@@ -1,6 +1,6 @@
 """Ekspor agregat hasil analisis TANPA identitas akun dari MongoDB ke demo/analysis_aggregates.json.
 
-Dijalankan setelah run lengkap (pipeline analisis + src/synthesis.py) untuk memperbarui data demo
+Dijalankan setelah run lengkap (pipeline analisis + src/analysis/synthesis.py) untuk memperbarui data demo
 yang dibaca scripts/seed_demo.py. Yang diekspor hanya koleksi agregat (metrik model, ringkasan level
 risiko, perbandingan konsep, ...), tidak pernah account_scores, pipeline_* atau stream_scores.
 Seluruh isi dipindai pola identitas akun; bila ada yang cocok, file TIDAK ditulis.
@@ -55,7 +55,7 @@ def main():
     client.admin.command("ping")
     snap = {c: list(db[c].find({}, {"_id": 0})) for c in AGGREGATES}
     if not snap["model_metrics"]:
-        raise SystemExit("Koleksi agregat kosong: jalankan dulu src/synthesis.py (bukan database demo).")
+        raise SystemExit("Koleksi agregat kosong: jalankan dulu src/analysis/synthesis.py (bukan database demo).")
     text = render(snap)
     hits = find_identifiers(text)
     if hits:
